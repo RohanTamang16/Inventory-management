@@ -6,6 +6,7 @@ CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
+    phone_number VARCHAR(150) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at TIMESTAMP DEFAULT NOW()
@@ -62,10 +63,8 @@ CREATE TABLE sales_forecasts (
 		await pool.query(queryText);
 		console.log("✅ Tables created successfully");
 	} catch (error) {
-		console.error("❌ Error creating tables:", error.message);
+		console.log("Error creating tables:", error);
 	}
 };
-
-createTable();
 
 module.exports = createTable;

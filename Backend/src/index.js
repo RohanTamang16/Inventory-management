@@ -1,14 +1,21 @@
 const express = require('express')
 const cors = require('cors')
-const createTable = require('./data/createTable')
 const dotenv =  require('dotenv').config()
-
+const userRoute = require('./routes/userRoute')
+const adminRoute = require('./routes/adminRoute')
+const errorHandling = require('./middlewares/errorHandler')
 const app = express()
 
 // middlewares 
 app.use(express.json());
 app.use(cors());
 
+// routes
+app.use('/api/auth', userRoute)
+app.use('/api/admin', adminRoute)
+
+// error handling middleware
+app.use(errorHandling)
 // Start server
 const port = process.env.PORT || 9000
 const startServer = async () => {
