@@ -1,0 +1,71 @@
+const pool = require("../database/db");
+
+const createTable = async () => {
+	const queryText = `
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    sku VARCHAR(50) UNIQUE NOT NULL,
+    category_id INTEGER REFERENCES categories(id),
+    price NUMERIC(10,2) NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    reorder_level INTEGER DEFAULT 10,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE sales (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity_sold INTEGER NOT NULL,
+    unit_price NUMERIC(10,2) NOT NULL,
+    revenue NUMERIC(10,2) GENERATED ALWAYS AS (quantity_sold * unit_price) STORED,
+    sale_date DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE inventory_logs (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    change_type VARCHAR(20) NOT NULL CHECK (change_type IN ('restock', 'sale', 'adjustment', 'return')),
+    quantity_change INTEGER NOT NULL,
+    note TEXT,
+    created_by INTEGER REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE sales_forecasts (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    forecast_date DATE NOT NULL,
+    predicted_quantity NUMERIC(10,2) NOT NULL,
+    model_used VARCHAR(50),
+    generated_at TIMESTAMP DEFAULT NOW()
+);
+	`;
+
+	try {
+		await pool.query(queryText);
+		console.log("✅ Tables created successfully");
+	} catch (error) {
+		console.error("❌ Error creating tables:", error.message);
+	}
+};
+
+createTable();
+
+module.exports = createTable;
