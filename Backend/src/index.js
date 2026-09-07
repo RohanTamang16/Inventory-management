@@ -16,6 +16,10 @@ app.use('/api/auth', userRoute)
 app.use('/api/admin', adminRoute)
 app.use('/api/product', productRoute)
 app.use('/api/categories', require('./routes/categoryRoute'))
+app.use('/api', require('./routes/productRoute'))
+app.use('/api', require('./routes/productRoute'))
+app.use('/api', require('./routes/productRoute'))
+
 
 // error handling middleware
 app.use(errorHandling)
