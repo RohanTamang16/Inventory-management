@@ -3,6 +3,7 @@ const cors = require('cors')
 const dotenv =  require('dotenv').config()
 const userRoute = require('./routes/userRoute')
 const adminRoute = require('./routes/adminRoute')
+const productRoute = require('./routes/productRoute')
 const errorHandling = require('./middlewares/errorHandler')
 const app = express()
 
@@ -13,6 +14,8 @@ app.use(cors());
 // routes
 app.use('/api/auth', userRoute)
 app.use('/api/admin', adminRoute)
+app.use('/api/product', productRoute)
+app.use('/api/categories', require('./routes/categoryRoute'))
 
 // error handling middleware
 app.use(errorHandling)
