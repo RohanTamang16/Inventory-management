@@ -1,153 +1,202 @@
 const {
-    createProduct: createProductModel,
+    createProduct,
     getAllProducts,
     getProductById,
     updateProduct,
     getLowStockProducts
 } = require('../models/productService');
 
-const handleResponse = require('../middlewares/handleResponse');
 
-
-// CREATE PRODUCT
-const createProduct = async (req, res, next) => {
-    const {
-        name,
-        sku,
-        category_id,
-        price,
-        quantity,
-        reorder_level
-    } = req.body;
-
+const createProductController = async (req, res) => {
     try {
-        const product = await createProductModel(
+        const {
             name,
             sku,
             category_id,
             price,
+            old_price,
+            unit,
+            rating,
+            reviews,
+            discount,
+            image,
+            quantity,
+            reorder_level
+        } = req.body;
+
+        const product = await createProduct(
+            name,
+            sku,
+            category_id,
+            price,
+            old_price,
+            unit,
+            rating,
+            reviews,
+            discount,
+            image,
             quantity,
             reorder_level
         );
 
-        return handleResponse(
-            res,
-            201,
-            'Product created successfully',
-            product
-        );
+        res.status(201).json({
+            status: 201,
+            message: "Product created successfully",
+            data: product
+        });
+
     } catch (error) {
-        next(error);
+        console.error("CREATE PRODUCT ERROR:", error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
     }
 };
 
 
-// GET ALL PRODUCTS
-const getAllProduct = async (req, res, next) => {
+const getAllProduct = async (req, res) => {
     try {
         const products = await getAllProducts();
 
-        return handleResponse(
-            res,
-            200,
-            'Products fetched successfully',
-            products
-        );
+        res.status(200).json({
+            status: 200,
+            message: "Products fetched successfully",
+            data: products
+        });
+
     } catch (error) {
-        next(error);
+        console.error(error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
     }
 };
 
 
-// GET PRODUCT BY ID
-const productById = async (req, res, next) => {
-    const { id } = req.params;
-
+const productById = async (req, res) => {
     try {
+        const { id } = req.params;
+
         const product = await getProductById(id);
 
         if (!product) {
-            return handleResponse(
-                res,
-                404,
-                'Product not found'
-            );
+            return res.status(404).json({
+                status: 404,
+                message: "Product not found"
+            });
         }
 
-        return handleResponse(
-            res,
-            200,
-            'Product fetched successfully',
-            product
-        );
+        res.status(200).json({
+            status: 200,
+            message: "Product fetched successfully",
+            data: product
+        });
+
     } catch (error) {
-        next(error);
+        console.error(error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
     }
 };
 
 
-// UPDATE PRODUCT
-const updateProductController = async (req, res, next) => {
-    const { id } = req.params;
-
-    const {
-        price,
-        quantity,
-        reorder_level
-    } = req.body;
-
+const updateProductController = async (req, res) => {
     try {
-        console.log('Product ID:', id);
-        console.log('Price:', price);
-        console.log('Quantity:', quantity);
-        console.log('Reorder Level:', reorder_level);
+        const { id } = req.params;
 
-        const updatedProduct = await updateProduct(
+        const {
+            name,
+            sku,
+            category_id,
+            price,
+            old_price,
+            unit,
+            rating,
+            reviews,
+            discount,
+            image,
+            quantity,
+            reorder_level
+        } = req.body;
+
+        console.log("ID:", id);
+        console.log("BODY:", req.body);
+
+        const product = await updateProduct(
             id,
-            price ?? null,
-            quantity ?? null,
-            reorder_level ?? null
+            name,
+            sku,
+            category_id,
+            price,
+            old_price,
+            unit,
+            rating,
+            reviews,
+            discount,
+            image,
+            quantity,
+            reorder_level
         );
 
-        if (!updatedProduct) {
-            return handleResponse(
-                res,
-                404,
-                'Product not found'
-            );
+        if (!product) {
+            return res.status(404).json({
+                status: 404,
+                message: "Product not found"
+            });
         }
 
-        return handleResponse(
-            res,
-            200,
-            'Product updated successfully',
-            updatedProduct
-        );
+        res.status(200).json({
+            status: 200,
+            message: "Product updated successfully",
+            data: product
+        });
 
     } catch (error) {
-        next(error);
+        console.error("UPDATE PRODUCT ERROR:", error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
     }
 };
 
-// LOW STOCK PRODUCTS
-const lowOnStock = async (req, res, next) => {
+
+const lowOnStock = async (req, res) => {
     try {
         const products = await getLowStockProducts();
 
-        return handleResponse(
-            res,
-            200,
-            'Low stock products fetched successfully',
-            products
-        );
+        res.status(200).json({
+            status: 200,
+            message: "Low stock products fetched successfully",
+            data: products
+        });
+
     } catch (error) {
-        next(error);
+        console.error(error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
     }
 };
 
 
 module.exports = {
-    createProduct,
+    createProductController,
     getAllProduct,
     productById,
     updateProductController,
