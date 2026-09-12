@@ -1,12 +1,12 @@
 const {
-    createProduct: createProductService,
+    createProduct: createProductModel,
     getAllProducts,
     getProductById,
-    updateProductQuantity,
+    updateProduct,
     getLowStockProducts
-} = require("../models/productService");
+} = require('../models/productService');
 
-const handleResponse = require("../middlewares/handleResponse");
+const handleResponse = require('../middlewares/handleResponse');
 
 
 // CREATE PRODUCT
@@ -21,7 +21,7 @@ const createProduct = async (req, res, next) => {
     } = req.body;
 
     try {
-        const newProduct = await createProductService(
+        const product = await createProductModel(
             name,
             sku,
             category_id,
@@ -30,11 +30,11 @@ const createProduct = async (req, res, next) => {
             reorder_level
         );
 
-        handleResponse(
+        return handleResponse(
             res,
             201,
-            "New product created successfully",
-            newProduct
+            'Product created successfully',
+            product
         );
     } catch (error) {
         next(error);
@@ -45,21 +45,13 @@ const createProduct = async (req, res, next) => {
 // GET ALL PRODUCTS
 const getAllProduct = async (req, res, next) => {
     try {
-        const allProducts = await getAllProducts();
+        const products = await getAllProducts();
 
-        if (!allProducts || allProducts.length === 0) {
-            return handleResponse(
-                res,
-                404,
-                "No products found"
-            );
-        }
-
-        handleResponse(
+        return handleResponse(
             res,
             200,
-            "Products retrieved successfully",
-            allProducts
+            'Products fetched successfully',
+            products
         );
     } catch (error) {
         next(error);
@@ -69,21 +61,23 @@ const getAllProduct = async (req, res, next) => {
 
 // GET PRODUCT BY ID
 const productById = async (req, res, next) => {
+    const { id } = req.params;
+
     try {
-        const product = await getProductById(req.params.id);
+        const product = await getProductById(id);
 
         if (!product) {
             return handleResponse(
                 res,
                 404,
-                "Product not found"
+                'Product not found'
             );
         }
 
-        handleResponse(
+        return handleResponse(
             res,
             200,
-            "Product retrieved successfully",
+            'Product fetched successfully',
             product
         );
     } catch (error) {
@@ -91,58 +85,59 @@ const productById = async (req, res, next) => {
     }
 };
 
-const updateQuantity = async (req, res, next) => {
+
+// UPDATE PRODUCT
+const updateProductController = async (req, res, next) => {
+    const { id } = req.params;
+
+    const {
+        price,
+        quantity,
+        reorder_level
+    } = req.body;
+
     try {
-        const { quantity } = req.body;
+        console.log('Product ID:', id);
+        console.log('Price:', price);
+        console.log('Quantity:', quantity);
+        console.log('Reorder Level:', reorder_level);
 
-        if (quantity === undefined || quantity === null) {
-            return res.status(400).json({
-                message: "Quantity is required"
-            });
-        }
-
-        if (!Number.isInteger(Number(quantity)) || Number(quantity) < 0) {
-            return res.status(400).json({
-                message: "Quantity must be a non-negative integer"
-            });
-        }
-
-        const updatedProduct = await updateProductQuantity(
-            req.params.id,
-            Number(quantity)
+        const updatedProduct = await updateProduct(
+            id,
+            price ?? null,
+            quantity ?? null,
+            reorder_level ?? null
         );
 
         if (!updatedProduct) {
-            return res.status(404).json({
-                message: "Product not found"
-            });
+            return handleResponse(
+                res,
+                404,
+                'Product not found'
+            );
         }
 
-        res.status(200).json({
-            message: "Product quantity updated successfully",
-            product: updatedProduct
-        });
+        return handleResponse(
+            res,
+            200,
+            'Product updated successfully',
+            updatedProduct
+        );
+
     } catch (error) {
         next(error);
     }
 };
 
+// LOW STOCK PRODUCTS
 const lowOnStock = async (req, res, next) => {
     try {
         const products = await getLowStockProducts();
 
-        if (!products || products.length === 0) {
-            return handleResponse(
-                res,
-                404,
-                "No low-stock products found"
-            );
-        }
-
-        handleResponse(
+        return handleResponse(
             res,
             200,
-            "Low-stock products retrieved successfully",
+            'Low stock products fetched successfully',
             products
         );
     } catch (error) {
@@ -150,10 +145,11 @@ const lowOnStock = async (req, res, next) => {
     }
 };
 
+
 module.exports = {
     createProduct,
     getAllProduct,
     productById,
-    updateQuantity,
+    updateProductController,
     lowOnStock
 };

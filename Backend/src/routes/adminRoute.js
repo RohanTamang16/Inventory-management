@@ -1,11 +1,27 @@
-// routes/admin.routes.js
-const express = require('express')
-const authMiddleware = require('../middlewares/authMiddleware')
-const requireRole = require('../middlewares/requireRole')
-const { getDashboard } = require('../controllers/adminController')
+const express = require('express');
 
-const router = express.Router()
+const authMiddleware = require('../middlewares/authMiddleware');
+const requireRole = require('../middlewares/requireRole');
 
-router.get('/dashboard', authMiddleware, requireRole('admin'), getDashboard)
+const {
+    createAdmin,
+    getDashboard
+} = require('../controllers/adminController');
 
-module.exports = router
+const router = express.Router();
+
+
+// Create admin
+router.post('/signup', createAdmin);
+
+
+// Admin dashboard
+router.get(
+    '/dashboard',
+    authMiddleware,
+    requireRole('admin'),
+    getDashboard
+);
+
+
+module.exports = router;

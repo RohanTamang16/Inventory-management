@@ -4,7 +4,7 @@ const {
     createProduct,
     getAllProduct,
     productById,
-    updateQuantity,
+    updateProductController,
     lowOnStock
 } = require('../controllers/productController');
 
@@ -13,6 +13,8 @@ const requireRole = require('../middlewares/requireRole');
 
 const router = express.Router();
 
+
+// Create product - Admin only
 router.post(
     '/',
     authMiddleware,
@@ -20,17 +22,35 @@ router.post(
     createProduct
 );
 
+
+// Get all products
 router.get(
     '/allproduct',
     getAllProduct
 );
 
+
+// Get product by ID
 router.get(
-    '/product/:id',
+    '/:id',
     productById
 );
 
-router.patch('/product/:id', updateQuantity)
-router.get('/low-stock', lowOnStock);
+
+// Update product quantity
+router.patch(
+    '/:id',
+    authMiddleware,
+    requireRole('admin'),
+    updateProductController
+);
+
+
+// Get low-stock products
+router.get(
+    '/low-stock',
+    lowOnStock
+);
+
 
 module.exports = router;

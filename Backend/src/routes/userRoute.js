@@ -1,15 +1,62 @@
-const express = require('express')
-const { createUser, getUserByEmail, getMe } = require('../controllers/userController')
-const loginUser = require('../controllers/loginController')
-const validateUser = require('../middlewares/userValidation')
-const validateLogin = require('../middlewares/loginValidation')
-const authMiddleware = require('../middlewares/authMiddleware')
+const express = require('express');
 
-const router = express.Router()
+const {
+    createUser,
+    getUserByEmail,
+    getMe
+} = require('../controllers/userController');
 
-router.post('/signup', validateUser, createUser)
-router.post('/login', validateLogin, loginUser)
-router.get('/me', authMiddleware, getMe)
-router.get('/:email', getUserByEmail) // consider protecting this later — currently public
+const loginUser = require('../controllers/loginController');
 
-module.exports = router
+const validateUser = require('../middlewares/userValidation');
+const validateLogin = require('../middlewares/loginValidation');
+
+const authMiddleware = require('../middlewares/authMiddleware');
+
+const router = express.Router();
+
+
+// ================================
+// User Signup
+// ================================
+
+router.post(
+    '/signup',
+    validateUser,
+    createUser
+);
+
+
+// ================================
+// Login
+// ================================
+
+router.post(
+    '/login',
+    validateLogin,
+    loginUser
+);
+
+
+// ================================
+// Get Logged-in User
+// ================================
+
+router.get(
+    '/me',
+    authMiddleware,
+    getMe
+);
+
+
+// ================================
+// Get User By Email
+// ================================
+
+router.get(
+    '/:email',
+    getUserByEmail
+);
+
+
+module.exports = router;
