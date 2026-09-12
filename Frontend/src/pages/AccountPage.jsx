@@ -32,7 +32,7 @@ const AccountPage = () => {
 
                         {/* Logo */}
                         <Link
-                            to="/"
+                            to="/homepage"
                             className="flex shrink-0 items-center gap-3"
                         >
                             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
