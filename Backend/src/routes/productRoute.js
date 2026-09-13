@@ -14,7 +14,7 @@ const requireRole = require('../middlewares/requireRole');
 const router = express.Router();
 
 router.post(
-    '/',
+    '/addproduct',
     authMiddleware,
     requireRole('admin'),
     createProductController
