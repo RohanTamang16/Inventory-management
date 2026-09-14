@@ -6,8 +6,18 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import AddCategoryHook from "../../hooks/admin/AddCategoryhook";
 
 const AddCategory = () => {
+    const {
+        formData,
+        handleChange,
+        addCategory,
+        loading,
+        error,
+        success,
+    } = AddCategoryHook();
+
     return (
         <div className="min-h-screen bg-slate-50">
 
@@ -16,6 +26,7 @@ const AddCategory = () => {
             {/* ========================================= */}
 
             <header className="border-b border-slate-200 bg-white">
+
                 <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-8">
 
                     <div className="flex items-center gap-3">
@@ -45,6 +56,7 @@ const AddCategory = () => {
                     </Link>
 
                 </div>
+
             </header>
 
 
@@ -70,10 +82,35 @@ const AddCategory = () => {
 
 
                 {/* ========================================= */}
+                {/* ERROR MESSAGE */}
+                {/* ========================================= */}
+
+                {error && (
+                    <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                        {error}
+                    </div>
+                )}
+
+
+                {/* ========================================= */}
+                {/* SUCCESS MESSAGE */}
+                {/* ========================================= */}
+
+                {success && (
+                    <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-600">
+                        {success}
+                    </div>
+                )}
+
+
+                {/* ========================================= */}
                 {/* FORM */}
                 {/* ========================================= */}
 
-                <form className="space-y-6">
+                <form
+                    className="space-y-6"
+                    onSubmit={addCategory}
+                >
 
                     {/* ========================================= */}
                     {/* CATEGORY INFORMATION */}
@@ -121,7 +158,10 @@ const AddCategory = () => {
                                 <input
                                     type="text"
                                     name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
                                     placeholder="e.g. Fruits & Vegetables"
+                                    required
                                     className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50"
                                 />
 
@@ -151,10 +191,14 @@ const AddCategory = () => {
 
                         <button
                             type="submit"
-                            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                            disabled={loading}
+                            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
+
                             <Save size={18} />
-                            Save Category
+
+                            {loading ? "Saving..." : "Save Category"}
+
                         </button>
 
                     </div>
