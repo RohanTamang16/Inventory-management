@@ -70,14 +70,6 @@ const AdminDashboard = () => {
 						</Link>
 
 						<Link
-							to="/admin/customers"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Users size={19} />
-							Customers
-						</Link>
-
-						<Link
 							to="/admin/categories"
 							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
 						>
