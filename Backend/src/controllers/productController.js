@@ -28,7 +28,7 @@ const createProductController = async (req, res) => {
         const seller_id = req.user.id;
 
         const product = await createProduct(
-            seller_id,  // Add this
+            seller_id,
             name,
             sku,
             category_id,
@@ -51,6 +51,15 @@ const createProductController = async (req, res) => {
 
     } catch (error) {
         console.error("CREATE PRODUCT ERROR:", error);
+
+        // Check if it's a category validation error
+        if (error.message.includes("Category does not belong")) {
+            return res.status(403).json({
+                status: 403,
+                message: "Unauthorized",
+                error: error.message
+            });
+        }
 
         res.status(500).json({
             status: 500,

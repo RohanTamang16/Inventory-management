@@ -6,19 +6,23 @@ const createTable = async () => {
     CREATE TABLE users (
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
-        email VARCHAR(150) UNIQUE NOT NULL,
-        phone_number VARCHAR(150) UNIQUE NOT NULL,
+        email VARCHAR(150) NOT NULL,
+        phone_number VARCHAR(150) NOT NULL,
         password_hash VARCHAR(255) NOT NULL,
 
         role VARCHAR(10) NOT NULL DEFAULT 'user'
             CHECK (role IN ('user', 'seller', 'admin')),
 
-        created_at TIMESTAMP DEFAULT NOW()
+        created_at TIMESTAMP DEFAULT NOW(),
+        
+        UNIQUE(email, role)
     );
 
     CREATE TABLE categories (
         id SERIAL PRIMARY KEY,
-        name VARCHAR(100) UNIQUE NOT NULL
+        seller_id INTEGER NOT NULL
+            REFERENCES users(id),
+        name VARCHAR(100) NOT NULL
     );
 
     CREATE TABLE products (

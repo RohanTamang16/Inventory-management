@@ -2,12 +2,11 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 const {
-    createSellerService,
-    findSellerByEmail
-} = require('../models/sellerModel');
+    findUserByEmailAndRole,
+    createUserService
+} = require('../models/userModel');
 
 const handleResponse = require('../middlewares/handleResponse');
-
 
 // ===============================
 // SELLER SIGNUP
@@ -23,7 +22,8 @@ const createSeller = async (req, res, next) => {
 
     try {
 
-        const existingSeller = await findSellerByEmail(email);
+        // Check if seller already exists with this email AND 'seller' role
+        const existingSeller = await findUserByEmailAndRole(email, 'seller');
 
         if (existingSeller) {
             return handleResponse(
@@ -35,11 +35,12 @@ const createSeller = async (req, res, next) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const newSeller = await createSellerService(
+        const newSeller = await createUserService(
             name,
             email,
             phone_number,
-            hashedPassword
+            hashedPassword,
+            'seller'
         );
 
         const {
@@ -59,7 +60,6 @@ const createSeller = async (req, res, next) => {
     }
 };
 
-
 // ===============================
 // SELLER LOGIN
 // ===============================
@@ -72,7 +72,7 @@ const loginSeller = async (req, res, next) => {
 
     try {
 
-        const seller = await findSellerByEmail(email);
+        const seller = await findUserByEmailAndRole(email, 'seller');
 
         if (!seller) {
             return handleResponse(
@@ -125,7 +125,6 @@ const loginSeller = async (req, res, next) => {
         next(error);
     }
 };
-
 
 module.exports = {
     createSeller,

@@ -2,11 +2,10 @@ const express = require('express');
 
 const {
     createUser,
+    loginUser,
     getUserByEmail,
     getMe
 } = require('../controllers/userController');
-
-const loginUser = require('../controllers/loginController');
 
 const validateUser = require('../middlewares/userValidation');
 const validateLogin = require('../middlewares/loginValidation');

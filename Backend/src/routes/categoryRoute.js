@@ -5,7 +5,20 @@ const requireRole = require('../middlewares/requireRole')
 
 const router = express.Router()
 
-router.post('/addcategory', authMiddleware, requireRole('admin'), createCategory)
-router.get('/', authMiddleware, getAllCategories) // any logged-in user can view
+// POST - Seller creates a category (only sellers)
+router.post(
+    '/addcategory', 
+    authMiddleware, 
+    requireRole('seller'), 
+    createCategory
+)
+
+// GET - Seller retrieves their own categories (only sellers)
+router.get(
+    '/', 
+    authMiddleware, 
+    requireRole('seller'), 
+    getAllCategories
+)
 
 module.exports = router

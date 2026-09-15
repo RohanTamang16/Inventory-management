@@ -1,5 +1,14 @@
 const pool = require('../database/db');
 
+// Validate that category belongs to seller
+const validateCategoryBelongsToSeller = async (category_id, seller_id) => {
+    const result = await pool.query(
+        `SELECT id FROM categories WHERE id = $1 AND seller_id = $2`,
+        [category_id, seller_id]
+    );
+    return result.rows.length > 0;
+};
+
 const createProduct = async (
     seller_id,
     name,
@@ -15,6 +24,14 @@ const createProduct = async (
     quantity,
     reorder_level = 10
 ) => {
+    // Validate category belongs to this seller
+    if (category_id) {
+        const categoryValid = await validateCategoryBelongsToSeller(category_id, seller_id);
+        if (!categoryValid) {
+            throw new Error("Category does not belong to this seller");
+        }
+    }
+
     const result = await pool.query(
         `INSERT INTO products
         (

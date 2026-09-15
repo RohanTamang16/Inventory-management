@@ -3,9 +3,10 @@ const jwt = require("jsonwebtoken");
 
 const {
     createUserService,
-    findAdminByEmail
+    findUserByEmailAndRole
 } = require("../models/userModel");
 
+const handleResponse = require("../middlewares/handleResponse");
 
 // ===============================
 // CREATE ADMIN
@@ -19,18 +20,37 @@ const createAdmin = async (req, res, next) => {
     } = req.body;
 
     try {
+        // Check if admin already exists with this email
+        const existingAdmin = await findUserByEmailAndRole(email, "admin");
+
+        if (existingAdmin) {
+            return handleResponse(
+                res,
+                409,
+                "Admin with this email already exists"
+            );
+        }
+
+        // Hash the password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         const newAdmin = await createUserService(
             name,
             email,
             phone_number,
-            password,
+            hashedPassword,
             "admin"
         );
+
+        const {
+            password_hash,
+            ...safeAdmin
+        } = newAdmin;
 
         return res.status(201).json({
             status: 201,
             message: "Admin created successfully",
-            data: newAdmin
+            data: safeAdmin
         });
 
     } catch (error) {
@@ -38,11 +58,10 @@ const createAdmin = async (req, res, next) => {
     }
 };
 
-
 // ===============================
 // ADMIN LOGIN
 // ===============================
-const AdminLogin = async (req, res) => {
+const AdminLogin = async (req, res, next) => {
     try {
         const {
             email,
@@ -51,20 +70,14 @@ const AdminLogin = async (req, res) => {
 
         // Check input
         if (!email || !password) {
-            return res.status(400).json({
-                status: 400,
-                message: "Email and password are required"
-            });
+            return handleResponse(res, 400, "Email and password are required");
         }
 
-        // Find admin by email
-        const admin = await findAdminByEmail(email);
+        // Find admin by email and role
+        const admin = await findUserByEmailAndRole(email, "admin");
 
         if (!admin) {
-            return res.status(401).json({
-                status: 401,
-                message: "Invalid admin credentials"
-            });
+            return handleResponse(res, 401, "Invalid admin credentials");
         }
 
         // Compare password
@@ -74,10 +87,7 @@ const AdminLogin = async (req, res) => {
         );
 
         if (!isPasswordValid) {
-            return res.status(401).json({
-                status: 401,
-                message: "Invalid admin credentials"
-            });
+            return handleResponse(res, 401, "Invalid admin credentials");
         }
 
         // Create JWT
@@ -109,14 +119,9 @@ const AdminLogin = async (req, res) => {
 
     } catch (error) {
         console.error("Admin login error:", error);
-
-        return res.status(500).json({
-            status: 500,
-            message: "Internal server error"
-        });
+        next(error);
     }
 };
-
 
 // ===============================
 // ADMIN DASHBOARD
@@ -127,7 +132,6 @@ const getDashboard = async (req, res) => {
         message: `Welcome, admin ${req.user.email}`
     });
 };
-
 
 module.exports = {
     createAdmin,
