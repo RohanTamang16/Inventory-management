@@ -5,7 +5,9 @@ const {
     getAllProduct,
     productById,
     updateProductController,
-    lowOnStock
+    lowOnStock,
+    approveProduct,
+    rejectProduct
 } = require('../controllers/productController');
 
 const authMiddleware = require('../middlewares/authMiddleware');
@@ -13,18 +15,21 @@ const requireRole = require('../middlewares/requireRole');
 
 const router = express.Router();
 
+// SELLER - submit product
 router.post(
     '/addproduct',
     authMiddleware,
-    requireRole('admin'),
+    requireRole('seller'),
     createProductController
 );
 
+// Get all products
 router.get(
     '/allproduct',
     getAllProduct
 );
 
+// ADMIN - low stock
 router.get(
     '/low-stock',
     authMiddleware,
@@ -32,11 +37,29 @@ router.get(
     lowOnStock
 );
 
+// ADMIN - approve product
+router.patch(
+    '/:id/approve',
+    authMiddleware,
+    requireRole('admin'),
+    approveProduct
+);
+
+// ADMIN - reject product
+router.patch(
+    '/:id/reject',
+    authMiddleware,
+    requireRole('admin'),
+    rejectProduct
+);
+
+// Get product by ID
 router.get(
     '/:id',
     productById
 );
 
+// ADMIN - update product
 router.patch(
     '/:id',
     authMiddleware,

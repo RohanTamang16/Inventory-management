@@ -1,6 +1,7 @@
 const pool = require('../database/db');
 
 const createProduct = async (
+    seller_id,
     name,
     sku,
     category_id,
@@ -17,6 +18,7 @@ const createProduct = async (
     const result = await pool.query(
         `INSERT INTO products
         (
+            seller_id,
             name,
             sku,
             category_id,
@@ -30,9 +32,10 @@ const createProduct = async (
             quantity,
             reorder_level
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         RETURNING *`,
         [
+            seller_id,
             name,
             sku,
             category_id,
@@ -55,6 +58,7 @@ const getAllProducts = async () => {
     const result = await pool.query(
         `SELECT
             p.id,
+            p.seller_id,
             p.name,
             p.sku,
             p.category_id,
@@ -84,6 +88,7 @@ const getProductById = async (id) => {
     const result = await pool.query(
         `SELECT
             p.id,
+            p.seller_id,
             p.name,
             p.sku,
             p.category_id,
@@ -169,6 +174,7 @@ const getLowStockProducts = async () => {
     const result = await pool.query(
         `SELECT
             p.id,
+            p.seller_id,
             p.name,
             p.sku,
             p.category_id,

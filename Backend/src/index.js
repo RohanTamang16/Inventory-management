@@ -6,6 +6,7 @@ const userRoute = require('./routes/userRoute');
 const adminRoute = require('./routes/adminRoute');
 const productRoute = require('./routes/productRoute');
 const categoryRoute = require('./routes/categoryRoute');
+const sellerRoute = require('./routes/sellerRoute');
 
 const errorHandling = require('./middlewares/errorHandler');
 
@@ -31,6 +32,10 @@ app.use('/api/admin', adminRoute);
 app.use('/api/product', productRoute);
 
 app.use('/api/categories', categoryRoute);
+
+
+
+app.use('/api/seller', sellerRoute);
 
 
 // ================================

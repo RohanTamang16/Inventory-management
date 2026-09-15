@@ -24,7 +24,11 @@ const createProductController = async (req, res) => {
             reorder_level
         } = req.body;
 
+        // Get seller_id from authenticated user
+        const seller_id = req.user.id;
+
         const product = await createProduct(
+            seller_id,  // Add this
             name,
             sku,
             category_id,
@@ -195,10 +199,72 @@ const lowOnStock = async (req, res) => {
 };
 
 
+const approveProduct = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const product = await approveProductService(id);
+
+        if (!product) {
+            return res.status(404).json({
+                status: 404,
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            status: 200,
+            message: "Product approved successfully",
+            data: product
+        });
+
+    } catch (error) {
+        console.error("APPROVE PRODUCT ERROR:", error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
+    }
+};
+
+
+const rejectProduct = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const product = await rejectProductService(id);
+
+        if (!product) {
+            return res.status(404).json({
+                status: 404,
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            status: 200,
+            message: "Product rejected successfully",
+            data: product
+        });
+
+    } catch (error) {
+        console.error("REJECT PRODUCT ERROR:", error);
+
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
+    }
+};
 module.exports = {
     createProductController,
     getAllProduct,
     productById,
     updateProductController,
-    lowOnStock
+    lowOnStock,
+    rejectProduct,
+    approveProduct
 };
