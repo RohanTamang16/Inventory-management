@@ -48,7 +48,7 @@ const SellerLoginPageHook = () => {
 
             localStorage.setItem(
                 "seller",
-                JSON.stringify(data.user)
+                JSON.stringify(data.seller)
             );
 
             localStorage.setItem(

@@ -1,11 +1,11 @@
 const ShowAdminName = () => {
-	const user = JSON.parse(localStorage.getItem("user") || "null");
+	const admin = JSON.parse(localStorage.getItem("admin") || "null");
 
 	return (
 		<div>
 			<p className="text-sm font-semibold">
-				{user?.name
-					? user.name.charAt(0).toUpperCase() + user.name.slice(1).toLowerCase()
+				{admin?.name
+					? admin.name.charAt(0).toUpperCase() + admin.name.slice(1).toLowerCase()
 					: "Guest"}
 			</p>
 		</div>
