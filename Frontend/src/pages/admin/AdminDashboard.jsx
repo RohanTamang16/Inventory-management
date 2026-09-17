@@ -186,14 +186,6 @@ const AdminDashboard = () => {
 								Welcome back! Here's what's happening with your store.
 							</p>
 						</div>
-
-						<Link
-							to="/admin/products/add"
-							className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
-						>
-							<Plus size={18} />
-							Add Product
-						</Link>
 					</div>
 
 					{/* ================= STAT CARDS ================= */}

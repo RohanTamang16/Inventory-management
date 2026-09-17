@@ -6,7 +6,6 @@ import AccountPage from './pages/AccountPage'
 import AdminLoginPage from './pages/admin/AdminLoginPage'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProducts from './pages/admin/AdminProducts'
-import AddProduct from './components/admin/AddProduct'
 import AdminOrderPage from './pages/admin/AdminOrderPage'
 import AdminCategories from './pages/admin/AdminCategory'
 import AddCategory from './components/admin/AddCategory'
@@ -25,7 +24,6 @@ const App = () => {
       <Route path='/admin/login' element={<AdminLoginPage />} />
       <Route path='/admin/dashboard' element={<AdminDashboard />} />
       <Route path='/admin/products' element={<AdminProducts />} />
-      <Route path='/admin/products/add' element={<AddProduct />} />
       <Route path='/admin/orders' element={<AdminOrderPage />} />
       <Route path='/admin/categories' element={<AdminCategories  />} />
       <Route path='/admin/addcategory' element={<AddCategory  />} />
