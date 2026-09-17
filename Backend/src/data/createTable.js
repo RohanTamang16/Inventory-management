@@ -26,45 +26,45 @@ const createTable = async () => {
     );
 
     CREATE TABLE products (
-        id SERIAL PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
 
-        seller_id INTEGER NOT NULL
-            REFERENCES users(id),
+    seller_id INTEGER NOT NULL
+        REFERENCES users(id),
 
-        name VARCHAR(150) NOT NULL,
+    name VARCHAR(150) NOT NULL,
 
-        sku VARCHAR(50) UNIQUE NOT NULL,
+    sku VARCHAR(50) UNIQUE NOT NULL,
 
-        category_id INTEGER
-            REFERENCES categories(id),
+    category_id INTEGER
+        REFERENCES categories(id),
 
-        price NUMERIC(10,2) NOT NULL,
+    price NUMERIC(10,2) NOT NULL,
 
-        old_price NUMERIC(10,2),
+    old_price NUMERIC(10,2),
 
-        unit VARCHAR(50),
+    unit VARCHAR(50),
 
-        rating NUMERIC(3,2),
+    rating NUMERIC(3,2),
 
-        reviews INTEGER DEFAULT 0,
+    reviews NUMERIC(5,2) DEFAULT 0,
 
-        discount NUMERIC(5,2) DEFAULT 0,
+    discount NUMERIC(5,2) DEFAULT 0,
 
-        image VARCHAR(255),
+    image VARCHAR(255),
 
-        quantity INTEGER NOT NULL DEFAULT 0,
+    quantity INTEGER NOT NULL DEFAULT 0,
 
-        reorder_level INTEGER DEFAULT 10,
+    reorder_level INTEGER DEFAULT 10,
 
-        status VARCHAR(20) NOT NULL DEFAULT 'pending'
-            CHECK (
-                status IN ('pending', 'approved', 'rejected')
-            ),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+        CHECK (
+            status IN ('pending', 'approved', 'rejected')
+        ),
 
-        created_at TIMESTAMP DEFAULT NOW(),
+    created_at TIMESTAMP DEFAULT NOW(),
 
-        updated_at TIMESTAMP DEFAULT NOW()
-    );
+    updated_at TIMESTAMP DEFAULT NOW()
+);
 
     CREATE TABLE sales (
         id SERIAL PRIMARY KEY,

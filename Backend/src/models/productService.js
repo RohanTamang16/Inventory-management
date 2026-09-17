@@ -1,10 +1,10 @@
 const pool = require('../database/db');
 
-// Validate that category belongs to seller
-const validateCategoryBelongsToSeller = async (category_id, seller_id) => {
+// Validate that category exists (categories are global, shared by all sellers)
+const validateCategoryExists = async (category_id) => {
     const result = await pool.query(
-        `SELECT id FROM categories WHERE id = $1 AND seller_id = $2`,
-        [category_id, seller_id]
+        `SELECT id FROM categories WHERE id = $1`,
+        [category_id]
     );
     return result.rows.length > 0;
 };
@@ -24,48 +24,22 @@ const createProduct = async (
     quantity,
     reorder_level = 10
 ) => {
-    // Validate category belongs to this seller
     if (category_id) {
-        const categoryValid = await validateCategoryBelongsToSeller(category_id, seller_id);
+        const categoryValid = await validateCategoryExists(category_id);
         if (!categoryValid) {
-            throw new Error("Category does not belong to this seller");
+            throw new Error("Category does not exist");
         }
     }
 
     const result = await pool.query(
         `INSERT INTO products
         (
-            seller_id,
-            name,
-            sku,
-            category_id,
-            price,
-            old_price,
-            unit,
-            rating,
-            reviews,
-            discount,
-            image,
-            quantity,
-            reorder_level
+            seller_id, name, sku, category_id, price, old_price,
+            unit, rating, reviews, discount, image, quantity, reorder_level
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         RETURNING *`,
-        [
-            seller_id,
-            name,
-            sku,
-            category_id,
-            price,
-            old_price,
-            unit,
-            rating,
-            reviews,
-            discount,
-            image,
-            quantity,
-            reorder_level
-        ]
+        [seller_id, name, sku, category_id, price, old_price, unit, rating, reviews, discount, image, quantity, reorder_level]
     );
 
     return result.rows[0];

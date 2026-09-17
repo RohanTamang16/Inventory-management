@@ -1,35 +1,55 @@
-const { 
-    createCategory: createCategoryService, 
-    getAllCategoriesBySeller: getAllCategoriesBySellerService,
-    getCategoryById: getCategoryByIdService
-} = require('../models/categoryModel')
-const handleResponse = require('../middlewares/handleResponse')
+const { createCategory, getAllCategories } = require('../models/categoryModel');
 
-const createCategory = async (req, res, next) => {
-    const { name } = req.body;
-    const seller_id = req.user.id; // Get from authenticated user
-    
+const createCategoryController = async (req, res) => {
     try {
-        if (!name || name.trim() === '') {
-            return handleResponse(res, 400, "Category name is required");
+        const { name } = req.body;
+
+        if (!name || name.trim() === "") {
+            return res.status(400).json({
+                status: 400,
+                message: "Category name is required"
+            });
         }
 
-        const newCategory = await createCategoryService(seller_id, name);
-        handleResponse(res, 201, "Category created successfully", newCategory);
-    } catch (error) {
-        next(error)
-    }
-}
+        const category = await createCategory(name);
 
-const getAllCategories = async (req, res, next) => {
-    const seller_id = req.user.id; // Get only this seller's categories
-    
+        res.status(201).json({
+            status: 201,
+            message: "Category created successfully",
+            data: category
+        });
+
+    } catch (error) {
+        console.error("CREATE CATEGORY ERROR:", error);
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
+    }
+};
+
+const getAllCategoriesController = async (req, res) => {
     try {
-        const categories = await getAllCategoriesBySellerService(seller_id);
-        handleResponse(res, 200, "Categories retrieved", categories);
-    } catch (error) {
-        next(error)
-    }
-}
+        const categories = await getAllCategories();
 
-module.exports = { createCategory, getAllCategories }
+        res.status(200).json({
+            status: 200,
+            message: "Categories fetched successfully",
+            data: categories
+        });
+
+    } catch (error) {
+        console.error("GET CATEGORIES ERROR:", error);
+        res.status(500).json({
+            status: 500,
+            message: "Something went wrong",
+            error: error.message
+        });
+    }
+};
+
+module.exports = {
+    createCategory: createCategoryController,
+    getAllCategories: getAllCategoriesController
+};

@@ -11,6 +11,9 @@ import AdminOrderPage from './pages/admin/AdminOrderPage'
 import AdminCategories from './pages/admin/AdminCategory'
 import AddCategory from './components/admin/AddCategory'
 import SellerLoginPage from './pages/seller/SellerLoginPage'
+import SellerDashboard from './pages/seller/SellerDashboard'
+import SellerProduct from './pages/seller/SellerProduct'
+import AddSellerProduct from './components/seller/AddSellerProduct'
 
 const App = () => {
   return (
@@ -28,6 +31,9 @@ const App = () => {
       <Route path='/admin/addcategory' element={<AddCategory  />} />
      {/* Seller route */}
       <Route path='/seller/login' element={<SellerLoginPage  />} />
+      <Route path='/seller/dashboard' element={<SellerDashboard  />} />
+      <Route path='/seller/products' element={<SellerProduct  />} />
+      <Route path='/seller/add-product' element={<AddSellerProduct  />} />
     </Routes>
   )
 }
