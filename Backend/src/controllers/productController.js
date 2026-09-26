@@ -3,7 +3,9 @@ const {
     getAllProducts,
     getProductById,
     updateProduct,
-    getLowStockProducts
+    getLowStockProducts,
+    approveProductService,
+    rejectProductService
 } = require('../models/productService');
 
 
@@ -268,6 +270,7 @@ const rejectProduct = async (req, res) => {
         });
     }
 };
+
 module.exports = {
     createProductController,
     getAllProduct,

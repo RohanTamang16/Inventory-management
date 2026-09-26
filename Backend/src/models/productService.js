@@ -191,11 +191,36 @@ const getLowStockProducts = async () => {
     return result.rows;
 };
 
+const approveProductService = async (id) => {
+    const result = await pool.query(
+        `UPDATE products
+         SET status = 'approved', updated_at = NOW()
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+    );
+
+    return result.rows[0];
+};
+
+const rejectProductService = async (id) => {
+    const result = await pool.query(
+        `UPDATE products
+         SET status = 'rejected', updated_at = NOW()
+         WHERE id = $1
+         RETURNING *`,
+        [id]
+    );
+
+    return result.rows[0];
+};
 
 module.exports = {
     createProduct,
     getAllProducts,
     getProductById,
     updateProduct,
-    getLowStockProducts
+    getLowStockProducts,
+    approveProductService,
+    rejectProductService
 };

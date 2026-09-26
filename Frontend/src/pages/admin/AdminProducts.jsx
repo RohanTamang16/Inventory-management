@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
 	LayoutDashboard,
 	Package,
@@ -20,9 +21,11 @@ import {
 import ProductHook from "../../hooks/ProductHook";
 import { Link } from "react-router-dom";
 import ShowAdminName from "../../components/admin/ShowAdminName";
+import EditProductModal from "../../components/admin/EditProductModal";
 
 const AdminProducts = () => {
-	const { product, loading, error } = ProductHook();
+	const { product, loading, error, fetchProduct } = ProductHook();
+	const [editingProduct, setEditingProduct] = useState(null);
 
 	const totalProducts = product.length;
 
@@ -316,9 +319,14 @@ const AdminProducts = () => {
 															<Link to={`/admin/products/${item.id}`} title="View product" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600">
 																<Eye size={17} />
 															</Link>
-															<Link to={`/admin/products/edit/${item.id}`} title="Edit product" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600">
+															<button
+																type="button"
+																title="Edit product"
+																onClick={() => setEditingProduct(item)}
+																className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+															>
 																<Pencil size={17} />
-															</Link>
+															</button>
 															<Link to={`/admin/products/delete/${item.id}`} title="Delete product" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600">
 																<Trash2 size={17} />
 															</Link>
@@ -355,6 +363,12 @@ const AdminProducts = () => {
 					</div>
 				</div>
 			</main>
+
+			<EditProductModal
+				product={editingProduct}
+				onClose={() => setEditingProduct(null)}
+				refetch={fetchProduct}
+			/>
 		</div>
 	);
 };

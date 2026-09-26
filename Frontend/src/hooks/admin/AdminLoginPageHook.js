@@ -3,54 +3,53 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const AdminLoginPageHook = () => {
+	const navigate = useNavigate();
 
-    const navigate = useNavigate();
+	const [showPassword, setShowPassword] = useState(false);
 
-    const [showPassword, setShowPassword] = useState(false);
+	const [formData, setFormData] = useState({
+		email: "",
+		password: "",
+	});
 
-    const [formData, setFormData] = useState({
-        email: "",
-        password: "",
-    });
+	const togglePassword = () => {
+		setShowPassword((previous) => !previous);
+	};
 
-    const togglePassword = () => {
-        setShowPassword((previous) => !previous);
-    };
+	const handleChange = (e) => {
+		const { name, value } = e.target;
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+		setFormData((previous) => ({
+			...previous,
+			[name]: value,
+		}));
+	};
+	const handleSubmit = async (e) => {
+		e.preventDefault();
 
-        setFormData((previous) => ({
-            ...previous,
-            [name]: value,
-        }));
-    };
+		try {
+			const response = await axios.post(
+				"http://localhost:8000/api/admin/login",
+				formData,
+			);
 
-    const handleSubmit = async (e) => {
-    e.preventDefault();
+			const { token, user } = response.data;
 
-    try {
-        const response = await axios.post(
-            "http://localhost:8000/api/admin/login",
-            formData
-        );
+			localStorage.setItem("token", token);
+			localStorage.setItem("admin", JSON.stringify(user));
 
-        console.log("FULL LOGIN RESPONSE:", response.data);
-        navigate('/admin/dashboard')
-    } catch (error) {
-        console.error(
-            "Login failed:",
-            error.response?.data || error.message
-        );
-    }
-};
-    return {
-        formData,
-        showPassword,
-        togglePassword,
-        handleChange,
-        handleSubmit,
-    };
+			navigate("/admin/dashboard");
+		} catch (error) {
+			console.error("Login failed:", error.response?.data || error.message);
+		}
+	};
+	return {
+		formData,
+		showPassword,
+		togglePassword,
+		handleChange,
+		handleSubmit,
+	};
 };
 
 export default AdminLoginPageHook;
