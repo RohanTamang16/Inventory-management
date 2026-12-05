@@ -1,19 +1,23 @@
 import { Routes, Route } from "react-router-dom";
+// users 
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import Home from "./pages/Home";
 import AccountPage from "./pages/AccountPage";
+//admins
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrderPage from "./pages/admin/AdminOrderPage";
 import AdminCategories from "./pages/admin/AdminCategory";
 import AddCategory from "./components/admin/AddCategory";
+//seller
 import SellerLoginPage from "./pages/seller/SellerLoginPage";
 import SellerDashboard from "./pages/seller/SellerDashboard";
 import SellerProduct from "./pages/seller/SellerProduct";
 import AddSellerProduct from "./components/seller/AddSellerProduct";
 import SellerSignupPage from "./pages/seller/SellerSignupPage";
+//protected route
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
 const App = () => {

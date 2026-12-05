@@ -180,12 +180,25 @@ const SellerLoginPage = () => {
 							</button>
 						</form>
 
-						{/* Divider */}
 						<div className="relative my-8">
 							<div className="absolute inset-0 flex items-center">
 								<div className="w-full border-t border-slate-200" />
 							</div>
+
+							<div className="relative flex justify-center">
+								<span className="bg-white px-4 text-sm text-slate-400">
+									New here?
+								</span>
+							</div>
 						</div>
+
+						{/* Signup Link */}
+						<Link
+							to="/seller/signup"
+							className="flex h-12 w-full items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+						>
+							Create a seller account
+						</Link>
 					</div>
 				</div>
 			</div>

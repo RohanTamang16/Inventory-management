@@ -16,12 +16,38 @@ import {
 	AlertTriangle,
 	CheckCircle,
 	XCircle,
+	Clock3,
 } from "lucide-react";
 
 import ProductHook from "../../hooks/ProductHook";
 import { Link } from "react-router-dom";
 import ShowAdminName from "../../components/admin/ShowAdminName";
 import EditProductModal from "../../components/admin/EditProductModal";
+
+// Approval badge (pending / approved / rejected)
+const ApprovalBadge = ({ status }) => {
+	if (status === "approved") {
+		return (
+			<span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600">
+				<CheckCircle size={13} /> Approved
+			</span>
+		);
+	}
+
+	if (status === "rejected") {
+		return (
+			<span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600">
+				<XCircle size={13} /> Rejected
+			</span>
+		);
+	}
+
+	return (
+		<span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-600">
+			<Clock3 size={13} /> Pending
+		</span>
+	);
+};
 
 const AdminProducts = () => {
 	const { product, loading, error, fetchProduct } = ProductHook();
@@ -78,6 +104,7 @@ const AdminProducts = () => {
 
 	return (
 		<div className="min-h-screen bg-slate-50">
+			{/* ================= SIDEBAR ================= */}
 			<aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-slate-200 bg-white">
 				<div className="flex h-20 items-center border-b border-slate-100 px-6">
 					<Link to="/admin/dashboard" className="flex items-center gap-3">
@@ -121,13 +148,14 @@ const AdminProducts = () => {
 						<Link to="/admin/settings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
 							<Settings size={19} /> Settings
 						</Link>
-						<Link to="/login" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50">
+						<Link to="/admin/login" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50">
 							<LogOut size={19} /> Logout
 						</Link>
 					</div>
 				</nav>
 			</aside>
 
+			{/* ================= MAIN ================= */}
 			<main className="ml-64 min-h-screen">
 				<header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white px-8">
 					<div className="relative w-96">
@@ -164,6 +192,7 @@ const AdminProducts = () => {
 						</div>
 					</div>
 
+					{/* ================= STAT CARDS ================= */}
 					<div className="mb-8 grid grid-cols-4 gap-5">
 						<div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 							<div className="flex items-center justify-between">
@@ -211,6 +240,7 @@ const AdminProducts = () => {
 						</div>
 					</div>
 
+					{/* ================= TABLE ================= */}
 					<div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 						<div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
 							<div>
@@ -234,16 +264,18 @@ const AdminProducts = () => {
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Product</th>
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">SKU</th>
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Category</th>
+										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Seller</th>
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Price</th>
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Stock</th>
 										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Status</th>
+										<th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Approval</th>
 										<th className="px-5 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">Actions</th>
 									</tr>
 								</thead>
 								<tbody>
 									{product.length === 0 ? (
 										<tr>
-											<td colSpan="7" className="px-5 py-12 text-center">
+											<td colSpan="9" className="px-5 py-12 text-center">
 												<Package size={40} className="mx-auto mb-3 text-slate-300" />
 												<p className="text-sm font-semibold text-slate-600">No products found</p>
 												<p className="mt-1 text-xs text-slate-400">Add a product to see it here.</p>
@@ -258,6 +290,7 @@ const AdminProducts = () => {
 
 											return (
 												<tr key={item.id} className="border-b border-slate-100 transition hover:bg-slate-50/70">
+													{/* Product */}
 													<td className="px-5 py-4">
 														<div className="flex items-center gap-3">
 															<div className="h-12 w-12 overflow-hidden rounded-xl bg-slate-100">
@@ -275,17 +308,35 @@ const AdminProducts = () => {
 															</div>
 														</div>
 													</td>
+
+													{/* SKU */}
 													<td className="px-5 py-4">
 														<span className="text-sm font-medium text-slate-600">{item.sku || "N/A"}</span>
 													</td>
+
+													{/* Category */}
 													<td className="px-5 py-4">
 														<span className="text-sm text-slate-600">{item.category || "N/A"}</span>
 													</td>
+
+													{/* Seller */}
+													<td className="px-5 py-4">
+														<p className="text-sm font-semibold text-slate-700">
+															{item.seller_name || "Unknown"}
+														</p>
+														<p className="mt-0.5 text-xs text-slate-400">
+															ID: {item.seller_id ?? "N/A"}
+														</p>
+													</td>
+
+													{/* Price */}
 													<td className="px-5 py-4">
 														<span className="text-sm font-semibold text-slate-800">
 															Rs. {Number(item.price).toLocaleString()}
 														</span>
 													</td>
+
+													{/* Stock */}
 													<td className="px-5 py-4">
 														<span
 															className={`text-sm font-semibold ${
@@ -299,6 +350,8 @@ const AdminProducts = () => {
 															{quantity}
 														</span>
 													</td>
+
+													{/* Stock status */}
 													<td className="px-5 py-4">
 														{isOutOfStock ? (
 															<span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600">
@@ -314,6 +367,13 @@ const AdminProducts = () => {
 															</span>
 														)}
 													</td>
+
+													{/* Approval status */}
+													<td className="px-5 py-4">
+														<ApprovalBadge status={item.status} />
+													</td>
+
+													{/* Actions */}
 													<td className="px-5 py-4">
 														<div className="flex justify-end gap-2">
 															<Link to={`/admin/products/${item.id}`} title="View product" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-600">
@@ -321,7 +381,7 @@ const AdminProducts = () => {
 															</Link>
 															<button
 																type="button"
-																title="Edit product"
+																title="Review product"
 																onClick={() => setEditingProduct(item)}
 																className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
 															>

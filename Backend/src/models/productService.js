@@ -54,6 +54,8 @@ const getAllProducts = async () => {
         `SELECT
             p.id,
             p.seller_id,
+            u.name  AS seller_name,
+            u.email AS seller_email,
             p.name,
             p.sku,
             p.category_id,
@@ -67,11 +69,12 @@ const getAllProducts = async () => {
             p.image,
             p.quantity,
             p.reorder_level,
+            p.status,
             p.created_at,
             p.updated_at
          FROM products p
-         LEFT JOIN categories c
-         ON p.category_id = c.id
+         LEFT JOIN categories c ON p.category_id = c.id
+         LEFT JOIN users u ON p.seller_id = u.id
          ORDER BY p.created_at DESC`
     );
 
