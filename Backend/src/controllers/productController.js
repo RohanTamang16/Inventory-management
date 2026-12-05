@@ -5,7 +5,8 @@ const {
     updateProduct,
     getLowStockProducts,
     approveProductService,
-    rejectProductService
+    rejectProductService,
+    getProductsBySeller
 } = require('../models/productService');
 
 
@@ -270,6 +271,19 @@ const rejectProduct = async (req, res) => {
         });
     }
 };
+const getMyProducts = async (req, res) => {
+    try {
+        const products = await getProductsBySeller(req.user.id);
+        res.status(200).json({
+            status: 200,
+            message: "Your products fetched successfully",
+            data: products
+        });
+    } catch (error) {
+        console.error("GET MY PRODUCTS ERROR:", error);
+        res.status(500).json({ status: 500, message: "Something went wrong", error: error.message });
+    }
+};
 
 module.exports = {
     createProductController,
@@ -278,5 +292,6 @@ module.exports = {
     updateProductController,
     lowOnStock,
     rejectProduct,
-    approveProduct
+    approveProduct,
+    getMyProducts
 };

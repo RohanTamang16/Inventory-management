@@ -1,5 +1,9 @@
 const pool = require('../database/db');
 
+// 7 days by default. For a quick demo, set REJECTED_RETENTION_SECONDS=120 in .env
+const REJECTED_RETENTION_SECONDS =
+    Number(process.env.REJECTED_RETENTION_SECONDS) || 7 * 24 * 60 * 60;
+
 // Validate that category exists (categories are global, shared by all sellers)
 const validateCategoryExists = async (category_id) => {
     const result = await pool.query(
@@ -206,13 +210,31 @@ const approveProductService = async (id) => {
 const rejectProductService = async (id) => {
     const result = await pool.query(
         `UPDATE products
-         SET status = 'rejected', updated_at = NOW()
+         SET status = 'rejected', rejected_at = NOW(), updated_at = NOW()
          WHERE id = $1
          RETURNING *`,
         [id]
     );
-
     return result.rows[0];
+};
+
+const getProductsBySeller = async (seller_id) => {
+    const result = await pool.query(
+        `SELECT
+            p.id, p.name, p.sku, c.name AS category,
+            p.price, p.unit, p.image, p.quantity, p.reorder_level,
+            p.status, p.rejected_at, p.created_at,
+            CASE
+                WHEN p.status = 'rejected' AND p.rejected_at IS NOT NULL
+                THEN p.rejected_at + make_interval(secs => $2)
+            END AS delete_at
+         FROM products p
+         LEFT JOIN categories c ON p.category_id = c.id
+         WHERE p.seller_id = $1
+         ORDER BY p.created_at DESC`,
+        [seller_id, REJECTED_RETENTION_SECONDS]
+    );
+    return result.rows;
 };
 
 module.exports = {
@@ -222,5 +244,6 @@ module.exports = {
     updateProduct,
     getLowStockProducts,
     approveProductService,
-    rejectProductService
+    rejectProductService,
+    getProductsBySeller
 };
