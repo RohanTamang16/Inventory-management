@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import ShowInitial from "../../../../Expense Tracker/Frontend/src/components/common/ShowInitial";
-import ShowName from "../components/common/ShowName";
-import ShowEmail from "../components/common/ShowEmail";
-import ShowPhoneNumber from "../components/common/ShowPhoneNumber";
+import ShowInitial from "../../../../../Expense Tracker/Frontend/src/components/common/ShowInitial";
+import ShowName from "../../components/common/ShowName";
+import ShowEmail from "../../components/common/ShowEmail";
+import ShowPhoneNumber from "../../components/common/ShowPhoneNumber";
 
 const AccountPage = () => {
     return (

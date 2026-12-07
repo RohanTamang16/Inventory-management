@@ -1,9 +1,10 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Outlet } from "react-router-dom";
 // users 
-import LoginPage from "./pages/LoginPage";
-import SignupPage from "./pages/SignupPage";
-import Home from "./pages/Home";
-import AccountPage from "./pages/AccountPage";
+import LoginPage from "./pages/users/LoginPage";
+import SignupPage from "./pages/users/SignupPage";
+import Home from "./pages/users/Home";
+import AccountPage from "./pages/users/AccountPage";
+import CartPage from "./pages/users/CartPagse";
 //admins
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -20,6 +21,7 @@ import SellerSignupPage from "./pages/seller/SellerSignupPage";
 //protected route
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
+import { CartProvider } from "./context/CartContext";
 const App = () => {
 	return (
 		<Routes>
@@ -32,8 +34,17 @@ const App = () => {
 
 			{/* ---------- User (customer) ---------- */}
 			<Route element={<ProtectedRoute allowedRole="user" redirectTo="/" />}>
-				<Route path="/homepage" element={<Home />} />
-				<Route path="/accountpage" element={<AccountPage />} />
+				<Route
+					element={
+						<CartProvider>
+							<Outlet />
+						</CartProvider>
+					}
+				>
+					<Route path="/homepage" element={<Home />} />
+					<Route path="/cart" element={<CartPage />} />
+					<Route path="/accountpage" element={<AccountPage />} />
+				</Route>
 			</Route>
 
 			{/* ---------- Admin ---------- */}

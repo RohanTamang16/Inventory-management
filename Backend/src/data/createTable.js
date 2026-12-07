@@ -1,7 +1,7 @@
 const pool = require("../database/db");
 
 const createTable = async () => {
-    const queryText = `
+	const queryText = `
     
     CREATE TABLE users (
         id SERIAL PRIMARY KEY,
@@ -125,15 +125,23 @@ const createTable = async () => {
 
         generated_at TIMESTAMP DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS cart_items (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (user_id, product_id)
+);
 
     `;
 
-    try {
-        await pool.query(queryText);
-        console.log("✅ Tables created successfully");
-    } catch (error) {
-        console.log("Error creating tables:", error);
-    }
+	try {
+		await pool.query(queryText);
+		console.log("✅ Tables created successfully");
+	} catch (error) {
+		console.log("Error creating tables:", error);
+	}
 };
 
 module.exports = createTable;

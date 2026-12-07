@@ -8,7 +8,7 @@ import {
   EyeOff
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import LoginPageHook from "../hooks/LoginPageHook";
+import LoginPageHook from "../../hooks/LoginPageHook";
 
 const LoginPage = () => {
     const {
