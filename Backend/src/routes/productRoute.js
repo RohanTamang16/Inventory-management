@@ -8,7 +8,8 @@ const {
 	lowOnStock,
 	approveProduct,
 	rejectProduct,
-    getMyProducts
+    getMyProducts,
+	getApproved
 } = require("../controllers/productController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -33,6 +34,10 @@ router.get(
 
 // Get all products
 router.get("/allproduct", getAllProduct);
+	 
+// PUBLIC - only approved products (customer homepage)
+router.get('/approved', getApproved);
+
 
 // ADMIN - low stock
 router.get("/low-stock", authMiddleware, requireRole("admin"), lowOnStock);

@@ -1,18 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
-const ProductHook = () => {
+const ProductHook = (endpoint = "allproduct") => {
     const [product, setProduct] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const fetchProduct = async () => {
+    const fetchProduct = useCallback(async () => {
         try {
             const response = await axios.get(
-                "http://localhost:8000/api/product/allproduct"
+                `http://localhost:8000/api/product/${endpoint}`
             );
-
-            console.log(response.data);
 
             setProduct(response.data.data);
         } catch (error) {
@@ -21,11 +19,11 @@ const ProductHook = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [endpoint]);
 
     useEffect(() => {
         fetchProduct();
-    }, []);
+    }, [fetchProduct]);
 
     return {
         product,

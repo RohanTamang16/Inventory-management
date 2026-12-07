@@ -240,6 +240,34 @@ const getProductsBySeller = async (seller_id) => {
     return result.rows;
 };
 
+const getApprovedProducts = async () => {
+    const result = await pool.query(
+        `SELECT
+            p.id,
+            p.seller_id,
+            p.name,
+            p.sku,
+            p.category_id,
+            c.name AS category,
+            p.price,
+            p.old_price,
+            p.unit,
+            p.rating,
+            p.reviews,
+            p.discount,
+            p.image,
+            p.quantity,
+            p.reorder_level,
+            p.status
+         FROM products p
+         LEFT JOIN categories c ON p.category_id = c.id
+         WHERE p.status = 'approved'
+         ORDER BY p.created_at DESC`
+    );
+
+    return result.rows;
+};
+
 module.exports = {
     createProduct,
     getAllProducts,
@@ -248,5 +276,6 @@ module.exports = {
     getLowStockProducts,
     approveProductService,
     rejectProductService,
-    getProductsBySeller
+    getProductsBySeller,
+    getApprovedProducts
 };

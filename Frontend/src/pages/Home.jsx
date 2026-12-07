@@ -33,7 +33,7 @@ const Home = () => {
         product,
         loading,
         error,
-    } = ProductHook();
+    } = ProductHook("approved");
 
     // Loading state
     if (loading) {
