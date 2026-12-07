@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import {
 	ArrowLeft,
 	Minus,
@@ -9,15 +10,32 @@ import {
 	User,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 
+const ORDERS_API = "http://localhost:8000/api/orders";
+
+const inputClass =
+	"h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10";
+
+// Read the logged-in customer so we can prefill the form
+const getSavedUser = () => {
+	try {
+		return JSON.parse(localStorage.getItem("user") || "null");
+	} catch {
+		return null;
+	}
+};
+
 const CartPage = () => {
+	const navigate = useNavigate();
+
 	const {
 		items,
 		totalItems,
 		subtotal,
 		loading,
+		refreshCart,
 		updateQuantity,
 		removeItem,
 		clearCart,
@@ -26,6 +44,23 @@ const CartPage = () => {
 	const [busyId, setBusyId] = useState(null); // product being changed
 	const [message, setMessage] = useState("");
 
+	// ---------- Checkout state ----------
+	const savedUser = getSavedUser();
+
+	const [shipping, setShipping] = useState({
+		name: savedUser?.name || "",
+		phone: savedUser?.phone_number || "",
+		address: "",
+	});
+	const [placing, setPlacing] = useState(false);
+
+	const handleShippingChange = (e) => {
+		const { name, value } = e.target;
+		setShipping((prev) => ({ ...prev, [name]: value }));
+		setMessage("");
+	};
+
+	// ---------- Cart actions ----------
 	const handleUpdate = async (productId, quantity) => {
 		setBusyId(productId);
 		setMessage("");
@@ -54,6 +89,53 @@ const CartPage = () => {
 		if (!result.ok) setMessage(result.message);
 	};
 
+	// ---------- Checkout ----------
+	const handleCheckout = async (e) => {
+		e.preventDefault();
+		setMessage("");
+
+		const name = shipping.name.trim();
+		const phone = shipping.phone.trim();
+		const address = shipping.address.trim();
+
+		if (!name || !phone || !address) {
+			setMessage("Please fill in your name, phone and delivery address.");
+			return;
+		}
+
+		if (!/^[0-9]{10}$/.test(phone)) {
+			setMessage("Phone number must be exactly 10 digits.");
+			return;
+		}
+
+		setPlacing(true);
+
+		try {
+			await axios.post(
+				ORDERS_API,
+				{ name, phone, address },
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem("token")}`,
+					},
+				},
+			);
+
+			// The server already emptied the cart, so reload it (badge becomes 0)
+			await refreshCart();
+
+			navigate("/orders");
+		} catch (err) {
+			// Shows stock errors like "Only 3 of Milk in stock"
+			setMessage(err.response?.data?.message || "Could not place your order.");
+
+			// Cart may have changed (stock / approval), so refresh it
+			await refreshCart();
+		} finally {
+			setPlacing(false);
+		}
+	};
+
 	return (
 		<div className="min-h-screen bg-slate-50 text-slate-900">
 			{/* ================= NAVBAR ================= */}
@@ -77,6 +159,13 @@ const CartPage = () => {
 								className="hidden text-sm font-medium text-slate-600 transition hover:text-indigo-600 sm:block"
 							>
 								Shop
+							</Link>
+
+							<Link
+								to="/orders"
+								className="hidden text-sm font-medium text-slate-600 transition hover:text-indigo-600 lg:block"
+							>
+								My Orders
 							</Link>
 
 							<Link
@@ -151,12 +240,21 @@ const CartPage = () => {
 							Add some products to see them here.
 						</p>
 
-						<Link
-							to="/homepage"
-							className="mt-6 inline-flex rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
-						>
-							Start shopping
-						</Link>
+						<div className="mt-6 flex flex-wrap justify-center gap-3">
+							<Link
+								to="/homepage"
+								className="inline-flex rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700"
+							>
+								Start shopping
+							</Link>
+
+							<Link
+								to="/orders"
+								className="inline-flex rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+							>
+								View my orders
+							</Link>
+						</div>
 					</div>
 				) : (
 					<div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -271,7 +369,7 @@ const CartPage = () => {
 							</button>
 						</section>
 
-						{/* ---------- Summary ---------- */}
+						{/* ---------- Summary + checkout form ---------- */}
 						<aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 lg:sticky lg:top-28">
 							<h3 className="text-lg font-bold text-slate-900">Order summary</h3>
 
@@ -287,8 +385,8 @@ const CartPage = () => {
 								</div>
 
 								<div className="flex justify-between text-slate-600">
-									<span>Delivery</span>
-									<span>Calculated at checkout</span>
+									<span>Payment</span>
+									<span>Cash on delivery</span>
 								</div>
 							</div>
 
@@ -299,14 +397,82 @@ const CartPage = () => {
 								</span>
 							</div>
 
-							<button
-								type="button"
-								disabled
-								title="Checkout is not built yet"
-								className="mt-6 h-12 w-full cursor-not-allowed rounded-xl bg-indigo-600 text-sm font-semibold text-white opacity-60"
-							>
-								Checkout (coming soon)
-							</button>
+							{/* Delivery details */}
+							<form onSubmit={handleCheckout} className="mt-6 space-y-4">
+								<h4 className="text-sm font-bold text-slate-900">
+									Delivery details
+								</h4>
+
+								<div>
+									<label
+										htmlFor="name"
+										className="mb-1.5 block text-xs font-medium text-slate-600"
+									>
+										Full name
+									</label>
+
+									<input
+										id="name"
+										name="name"
+										type="text"
+										value={shipping.name}
+										onChange={handleShippingChange}
+										placeholder="John Doe"
+										required
+										className={inputClass}
+									/>
+								</div>
+
+								<div>
+									<label
+										htmlFor="phone"
+										className="mb-1.5 block text-xs font-medium text-slate-600"
+									>
+										Phone number
+									</label>
+
+									<input
+										id="phone"
+										name="phone"
+										type="tel"
+										inputMode="numeric"
+										maxLength={10}
+										value={shipping.phone}
+										onChange={handleShippingChange}
+										placeholder="9800000000"
+										required
+										className={inputClass}
+									/>
+								</div>
+
+								<div>
+									<label
+										htmlFor="address"
+										className="mb-1.5 block text-xs font-medium text-slate-600"
+									>
+										Delivery address
+									</label>
+
+									<textarea
+										id="address"
+										name="address"
+										rows={3}
+										value={shipping.address}
+										onChange={handleShippingChange}
+										placeholder="Street, area, city"
+										required
+										className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+									/>
+								</div>
+
+								<button
+									type="submit"
+									disabled={placing}
+									className="h-12 w-full rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+								>
+									{placing ? "Placing order..." : "Place order"}
+								</button>
+							</form>
 						</aside>
 					</div>
 				)}

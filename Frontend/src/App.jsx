@@ -1,10 +1,11 @@
 import { Routes, Route, Outlet } from "react-router-dom";
-// users 
+// users
 import LoginPage from "./pages/users/LoginPage";
 import SignupPage from "./pages/users/SignupPage";
 import Home from "./pages/users/Home";
 import AccountPage from "./pages/users/AccountPage";
 import CartPage from "./pages/users/CartPage";
+import OrdersPage from "./pages/users/OrdersPage";
 //admins
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -43,6 +44,7 @@ const App = () => {
 				>
 					<Route path="/homepage" element={<Home />} />
 					<Route path="/cart" element={<CartPage />} />
+					<Route path="/orders" element={<OrdersPage />} />
 					<Route path="/accountpage" element={<AccountPage />} />
 				</Route>
 			</Route>

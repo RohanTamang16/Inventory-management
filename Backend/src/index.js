@@ -8,6 +8,8 @@ const productRoute = require('./routes/productRoute');
 const categoryRoute = require('./routes/categoryRoute');
 const sellerRoute = require('./routes/sellerRoute');
 const cartRoute = require('./routes/cartRoute');
+const orderRoute = require('./routes/orderRoute');   
+
 
 const errorHandling = require('./middlewares/errorHandler');
 
@@ -36,10 +38,9 @@ app.use('/api/categories', categoryRoute);
 
 app.use('/api/seller', sellerRoute);
 
-
-
 app.use('/api/cart', cartRoute);
 
+app.use('/api/orders', orderRoute);                  
 
 // ================================
 // Error Handling
