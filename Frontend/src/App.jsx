@@ -4,7 +4,7 @@ import LoginPage from "./pages/users/LoginPage";
 import SignupPage from "./pages/users/SignupPage";
 import Home from "./pages/users/Home";
 import AccountPage from "./pages/users/AccountPage";
-import CartPage from "./pages/users/CartPagse";
+import CartPage from "./pages/users/CartPage";
 //admins
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
