@@ -11,6 +11,8 @@ const {
     AdminLogin
 } = require('../controllers/adminController');
 
+const { getAdminStats } = require('../controllers/dashboardController');
+
 const router = express.Router();
 
 
@@ -18,7 +20,7 @@ const router = express.Router();
 router.post('/signup', validateUser, createAdmin);
 
 // login admin
-router.post('/login',validateLogin,  AdminLogin)
+router.post('/login', validateLogin, AdminLogin);
 
 
 // Admin dashboard
@@ -27,6 +29,14 @@ router.get(
     authMiddleware,
     requireRole('admin'),
     getDashboard
+);
+
+// Admin dashboard numbers (cards, recent orders, stock alerts)
+router.get(
+    '/stats',
+    authMiddleware,
+    requireRole('admin'),
+    getAdminStats
 );
 
 
