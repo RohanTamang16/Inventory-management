@@ -9,13 +9,14 @@ import {
 	Tag,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import AddProductHook from "../../hooks/seller/AddProducthook";
+import AddProductHook from "../../hooks/seller/AddProductHook";
 
 const AddSellerProduct = () => {
-	const { formData, handleChange, addProduct } = AddProductHook();
+	const { formData, setFormData, handleChange, addProduct } = AddProductHook();
 	const [categories, setCategories] = useState([]);
 	const [loadingCategories, setLoadingCategories] = useState(true);
 	const [categoryError, setCategoryError] = useState("");
+	const [skuLoading, setSkuLoading] = useState(false);
 
 	useEffect(() => {
 		const fetchCategories = async () => {
@@ -43,6 +44,38 @@ const AddSellerProduct = () => {
 
 		fetchCategories();
 	}, []);
+
+	// When a category is picked, ask the server for the next free SKU (e.g. BEV-001)
+	const handleCategoryChange = async (e) => {
+		handleChange(e);
+		const categoryId = e.target.value;
+
+		if (!categoryId) {
+			setFormData((prev) => ({ ...prev, sku: "" }));
+			return;
+		}
+
+		setSkuLoading(true);
+		try {
+			const token = localStorage.getItem("token");
+			const res = await fetch(
+				`http://localhost:8000/api/product/next-sku/${categoryId}`,
+				{ headers: { Authorization: `Bearer ${token}` } },
+			);
+			const data = await res.json();
+
+			if (!res.ok) {
+				throw new Error(data.message || "Failed to generate SKU");
+			}
+
+			setFormData((prev) => ({ ...prev, sku: data.data.sku }));
+		} catch (err) {
+			console.error("Error generating SKU:", err);
+			setFormData((prev) => ({ ...prev, sku: "" }));
+		} finally {
+			setSkuLoading(false);
+		}
+	};
 
 	return (
 		<div className="min-h-screen bg-slate-50">
@@ -123,7 +156,7 @@ const AddSellerProduct = () => {
 									className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50"
 								/>
 							</div>
-							{/* SKU */}
+							{/* SKU (auto-generated, read-only) */}
 							<div>
 								<label className="mb-2 block text-sm font-semibold text-slate-700">
 									SKU
@@ -131,11 +164,14 @@ const AddSellerProduct = () => {
 								<input
 									type="text"
 									name="sku"
-									value={formData.sku}
-									onChange={handleChange}
-									placeholder="e.g. FRU-001"
-									className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 uppercase outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50"
+									value={skuLoading ? "Generating..." : formData.sku}
+									readOnly
+									placeholder="Select a category to generate"
+									className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 uppercase outline-none placeholder:normal-case placeholder:text-slate-400"
 								/>
+								<p className="mt-1.5 text-xs text-slate-400">
+									SKU is generated automatically from the category.
+								</p>
 							</div>
 							{/* CATEGORY (dropdown) */}
 							<div>
@@ -145,7 +181,7 @@ const AddSellerProduct = () => {
 								<select
 									name="category_id"
 									value={formData.category_id}
-									onChange={handleChange}
+									onChange={handleCategoryChange}
 									disabled={loadingCategories}
 									className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-50 disabled:text-slate-400"
 								>
@@ -252,7 +288,7 @@ const AddSellerProduct = () => {
 								<input
 									type="text"
 									name="discount"
-									value={formData.value}
+									value={formData.discount}
 									onChange={handleChange}
 									placeholder="e.g. 17% OFF"
 									className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50"
@@ -419,7 +455,8 @@ const AddSellerProduct = () => {
 						</Link>
 						<button
 							type="submit"
-							className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+							disabled={skuLoading || !formData.sku}
+							className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							<Save size={18} /> Save Product
 						</button>

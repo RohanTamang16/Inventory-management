@@ -7,7 +7,8 @@ const {
     approveProductService,
     rejectProductService,
     getProductsBySeller,
-    getApprovedProducts
+    getApprovedProducts,
+    generateSku
 } = require('../models/productService');
 
 
@@ -305,6 +306,24 @@ const getApproved = async (req, res) => {
     }
 };
 
+const getNextSku = async (req, res) => {
+    try {
+        const sku = await generateSku(Number(req.params.categoryId));
+
+        res.status(200).json({
+            status: 200,
+            message: "SKU generated",
+            data: { sku }
+        });
+    } catch (error) {
+        if (error.message.includes("Category does not exist")) {
+            return res.status(400).json({ status: 400, message: "Invalid category" });
+        }
+        console.error("NEXT SKU ERROR:", error);
+        res.status(500).json({ status: 500, message: "Something went wrong", error: error.message });
+    }
+};
+
 module.exports = {
     createProductController,
     getAllProduct,
@@ -314,5 +333,6 @@ module.exports = {
     rejectProduct,
     approveProduct,
     getMyProducts,
-    getApproved
+    getApproved,
+    getNextSku
 };

@@ -3,8 +3,12 @@ const jwt = require('jsonwebtoken');
 
 const {
     findUserByEmailAndRole,
-    createUserService
+    createUserService,
 } = require('../models/userModel');
+const {
+    getSellerStats,
+    getSellerRecentProducts
+} = require('../models/sellerModel');
 
 const handleResponse = require('../middlewares/handleResponse');
 
@@ -126,7 +130,26 @@ const loginSeller = async (req, res, next) => {
     }
 };
 
+// supplier dashboard
+
+const getDashboardStats = async (req, res, next) => {
+    try {
+        const [stats, recent_products] = await Promise.all([
+            getSellerStats(req.user.id),
+            getSellerRecentProducts(req.user.id, 5)
+        ]);
+
+        handleResponse(res, 200, "Dashboard data fetched", {
+            stats,
+            recent_products
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createSeller,
-    loginSeller
+    loginSeller,
+    getDashboardStats
 };

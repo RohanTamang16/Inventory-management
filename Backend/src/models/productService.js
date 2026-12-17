@@ -13,10 +13,42 @@ const validateCategoryExists = async (category_id) => {
     return result.rows.length > 0;
 };
 
+// "Beverages" -> "BEV", "Fruits & Vegetables" -> "FRU", no category -> "GEN"
+const buildPrefix = (name) => {
+    const clean = (name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return (clean.slice(0, 3) || 'GEN').padEnd(3, 'X');
+};
+
+// Next free SKU for a category: BEV-001, BEV-002, ...
+const generateSku = async (category_id) => {
+    let prefix = 'GEN';
+
+    if (category_id) {
+        const { rows } = await pool.query(
+            `SELECT name FROM categories WHERE id = $1`,
+            [category_id]
+        );
+        if (!rows[0]) throw new Error("Category does not exist");
+        prefix = buildPrefix(rows[0].name);
+    }
+
+    const { rows: [row] } = await pool.query(
+        `SELECT COALESCE(
+                    MAX(SUBSTRING(sku FROM '^' || $1::text || '-([0-9]+)$')::int),
+                    0
+                ) AS max_num
+         FROM products
+         WHERE sku ~ ('^' || $1::text || '-[0-9]+$')`,
+        [prefix]
+    );
+
+    return `${prefix}-${String(row.max_num + 1).padStart(3, '0')}`;
+};
+
 const createProduct = async (
     seller_id,
     name,
-    sku,
+    _sku, // ignored: the server always generates the SKU
     category_id,
     price,
     old_price,
@@ -35,18 +67,27 @@ const createProduct = async (
         }
     }
 
-    const result = await pool.query(
-        `INSERT INTO products
-        (
-            seller_id, name, sku, category_id, price, old_price,
-            unit, rating, reviews, discount, image, quantity, reorder_level
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-        RETURNING *`,
-        [seller_id, name, sku, category_id, price, old_price, unit, rating, reviews, discount, image, quantity, reorder_level]
-    );
+    // Retry if another seller grabbed the same SKU at the same moment
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const sku = await generateSku(category_id);
 
-    return result.rows[0];
+        try {
+            const result = await pool.query(
+                `INSERT INTO products
+                (
+                    seller_id, name, sku, category_id, price, old_price,
+                    unit, rating, reviews, discount, image, quantity, reorder_level
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                RETURNING *`,
+                [seller_id, name, sku, category_id, price, old_price, unit, rating, reviews, discount, image, quantity, reorder_level]
+            );
+            return result.rows[0];
+        } catch (err) {
+            if (err.code === '23505' && attempt < 4) continue; // duplicate SKU, try next number
+            throw err;
+        }
+    }
 };
 
 const getAllProducts = async () => {
@@ -277,5 +318,6 @@ module.exports = {
     approveProductService,
     rejectProductService,
     getProductsBySeller,
-    getApprovedProducts
+    getApprovedProducts,
+    generateSku
 };

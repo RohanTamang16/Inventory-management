@@ -9,7 +9,8 @@ const {
 	approveProduct,
 	rejectProduct,
     getMyProducts,
-	getApproved
+	getApproved,
+	getNextSku
 } = require("../controllers/productController");
 
 const authMiddleware = require("../middlewares/authMiddleware");
@@ -30,6 +31,13 @@ router.get(
 	authMiddleware,
 	requireRole("seller"),
 	getMyProducts,
+);
+
+router.get(
+	"/next-sku/:categoryId",
+	authMiddleware,
+	requireRole("seller"),
+	getNextSku,
 );
 
 // Get all products
