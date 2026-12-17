@@ -4,17 +4,26 @@ const {
     findCategoryByName,
     renameCategory,
     countProductsInCategory,
-    deleteCategory
+    deleteCategory,
+    findCategoryBySku
 } = require('../models/categoryModel');
 
 const createCategoryController = async (req, res) => {
     try {
         const name = req.body.name?.trim();
+        const sku = req.body.sku?.trim().toUpperCase();
 
-        if (!name) {
+        if (!name || !sku) {
             return res.status(400).json({
                 status: 400,
-                message: "Category name is required"
+                message: "Category name and SKU are required"
+            });
+        }
+
+        if (!/^[A-Z0-9]{2,10}$/.test(sku)) {
+            return res.status(400).json({
+                status: 400,
+                message: "SKU must be 2-10 letters or numbers"
             });
         }
 
@@ -25,7 +34,14 @@ const createCategoryController = async (req, res) => {
             });
         }
 
-        const category = await createCategory(name);
+        if (await findCategoryBySku(sku)) {
+            return res.status(409).json({
+                status: 409,
+                message: `The SKU "${sku}" is already used by another category`
+            });
+        }
+
+        const category = await createCategory(name, sku);
 
         res.status(201).json({
             status: 201,

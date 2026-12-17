@@ -1,23 +1,30 @@
 const pool = require('../database/db');
 
-const createCategory = async (name) => {
+const createCategory = async (name, sku) => {
     const result = await pool.query(
-        `INSERT INTO categories (name) VALUES ($1) RETURNING id, name`,
-        [name]
+        `INSERT INTO categories (name, sku) VALUES ($1, $2) RETURNING id, name, sku`,
+        [name, sku]
     );
     return result.rows[0];
 };
 
-// All categories with how many products use each one
 const getAllCategories = async () => {
     const result = await pool.query(
-        `SELECT c.id, c.name, COUNT(p.id)::int AS product_count
+        `SELECT c.id, c.name, c.sku, COUNT(p.id)::int AS product_count
          FROM categories c
          LEFT JOIN products p ON p.category_id = c.id
-         GROUP BY c.id, c.name
+         GROUP BY c.id, c.name, c.sku
          ORDER BY c.name`
     );
     return result.rows;
+};
+
+const findCategoryBySku = async (sku) => {
+    const result = await pool.query(
+        `SELECT id FROM categories WHERE UPPER(sku) = UPPER($1)`,
+        [sku]
+    );
+    return result.rows[0];
 };
 
 // Case-insensitive name check (optionally ignore one category when renaming)
@@ -57,6 +64,7 @@ const deleteCategory = async (id) => {
 
 module.exports = {
     createCategory,
+    findCategoryBySku,
     getAllCategories,
     findCategoryByName,
     renameCategory,
