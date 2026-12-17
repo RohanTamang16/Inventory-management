@@ -302,9 +302,7 @@ const AdminCategories = () => {
 									<h2 className="text-2xl font-bold text-slate-800 mt-2">
 										{emptyCategories}
 									</h2>
-									<p className="text-xs text-slate-400 mt-2">
-										No products yet
-									</p>
+									<p className="text-xs text-slate-400 mt-2">No products yet</p>
 								</div>
 
 								<div className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center">
@@ -424,7 +422,7 @@ const AdminCategories = () => {
 															</p>
 
 															<p className="text-xs text-slate-400 mt-0.5">
-																CAT-{String(category.id).padStart(3, "0")}
+																{category.sku}
 															</p>
 														</div>
 													</div>

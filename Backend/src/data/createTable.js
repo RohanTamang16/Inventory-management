@@ -19,11 +19,10 @@ const createTable = async () => {
     );
 
     CREATE TABLE categories (
-        id SERIAL PRIMARY KEY,
-        seller_id INTEGER NOT NULL
-            REFERENCES users(id),
-        name VARCHAR(100) NOT NULL
-    );
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    sku VARCHAR(10) NOT NULL UNIQUE
+);
 
     CREATE TABLE products (
     id SERIAL PRIMARY KEY,

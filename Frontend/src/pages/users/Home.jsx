@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import {
 	Search,
 	ShoppingCart,
@@ -13,22 +13,116 @@ import {
 	Clock3,
 	ShieldCheck,
 	Truck,
+	Check,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import ProductHook from "../../hooks/ProductHook";
 import { useCart } from "../../context/CartContext";
+import { searchProducts } from "../../utils/fuzzySearch";
 
 const categories = [
 	"All Products",
-	"Fruits",
-	"Vegetables",
-	"Groceries",
-	"Dairy",
-	"Bakery",
-	"Beverages",
+	"Beverage",
+	"Food",
+	"Grocery",
 	"Household",
+	"Personal Care",
 ];
+
+// ---------- Filter options ----------
+// price rule: min <= price < max
+const PRICE_OPTIONS = [
+	{ value: "all", label: "All prices", min: 0, max: Infinity },
+	{ value: "under100", label: "Under Rs. 100", min: 0, max: 100 },
+	{ value: "100-499", label: "Rs. 100 – 499", min: 100, max: 500 },
+	{ value: "500-999", label: "Rs. 500 – 999", min: 500, max: 1000 },
+	{ value: "1000+", label: "Rs. 1,000 & above", min: 1000, max: Infinity },
+];
+
+const RATING_OPTIONS = [
+	{ value: 0, label: "All ratings" },
+	{ value: 4, label: "4 stars & above" },
+	{ value: 3, label: "3 stars & above" },
+	{ value: 2, label: "2 stars & above" },
+];
+
+const SORT_OPTIONS = [
+	{ value: "featured", label: "Featured" },
+	{ value: "price-asc", label: "Price: Low to High" },
+	{ value: "price-desc", label: "Price: High to Low" },
+	{ value: "rating-desc", label: "Top rated" },
+	{ value: "name-asc", label: "Name: A to Z" },
+];
+
+// One dropdown button + its menu
+const FilterDropdown = ({
+	id,
+	label,
+	activeLabel,
+	isActive,
+	openMenu,
+	setOpenMenu,
+	options,
+	selected,
+	onSelect,
+}) => {
+	const isOpen = openMenu === id;
+
+	return (
+		<div className="relative">
+			<button
+				type="button"
+				onClick={() => setOpenMenu(isOpen ? null : id)}
+				aria-haspopup="listbox"
+				aria-expanded={isOpen}
+				className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition ${
+					isActive
+						? "border-indigo-200 bg-indigo-50 font-semibold text-indigo-600"
+						: "border-slate-200 text-slate-600 hover:bg-slate-50"
+				}`}
+			>
+				{isActive ? activeLabel : label}
+				<ChevronDown
+					size={15}
+					className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+				/>
+			</button>
+
+			{isOpen && (
+				<div
+					role="listbox"
+					className="absolute left-0 z-40 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0"
+				>
+					{options.map((option) => {
+						const isSelected = option.value === selected;
+
+						return (
+							<button
+								key={option.value}
+								type="button"
+								role="option"
+								aria-selected={isSelected}
+								onClick={() => {
+									onSelect(option.value);
+									setOpenMenu(null);
+								}}
+								className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition hover:bg-slate-50 ${
+									isSelected
+										? "font-semibold text-indigo-600"
+										: "text-slate-600"
+								}`}
+							>
+								{option.label}
+								{isSelected && <Check size={15} />}
+							</button>
+						);
+					})}
+				</div>
+			)}
+		</div>
+	);
+};
 
 const Home = () => {
 	// "approved" = only products the admin has approved
@@ -38,6 +132,76 @@ const Home = () => {
 	const { totalItems, addToCart } = useCart();
 	const [addingId, setAddingId] = useState(null);
 	const [notice, setNotice] = useState(null);
+
+	// Search (typo tolerant: "aple" / "appel" still finds apples)
+	const [search, setSearch] = useState("");
+
+	// Filters + sorting
+	const [priceFilter, setPriceFilter] = useState("all");
+	const [minRating, setMinRating] = useState(0);
+	const [sortBy, setSortBy] = useState("featured");
+	const [openMenu, setOpenMenu] = useState(null);
+	const filtersRef = useRef(null);
+
+	// close the open dropdown on outside click or Escape
+	useEffect(() => {
+		const handleClick = (e) => {
+			if (filtersRef.current && !filtersRef.current.contains(e.target)) {
+				setOpenMenu(null);
+			}
+		};
+		const handleKey = (e) => {
+			if (e.key === "Escape") setOpenMenu(null);
+		};
+
+		document.addEventListener("mousedown", handleClick);
+		document.addEventListener("keydown", handleKey);
+
+		return () => {
+			document.removeEventListener("mousedown", handleClick);
+			document.removeEventListener("keydown", handleKey);
+		};
+	}, []);
+
+	// search -> price -> rating -> sort
+	const visibleProducts = useMemo(() => {
+		const priceRule = PRICE_OPTIONS.find((o) => o.value === priceFilter);
+
+		const list = searchProducts(product, search).filter((item) => {
+			const price = Number(item.price);
+			const rating = Number(item.rating) || 0;
+
+			return price >= priceRule.min && price < priceRule.max && rating >= minRating;
+		});
+
+		switch (sortBy) {
+			case "price-asc":
+				return list.sort((a, b) => Number(a.price) - Number(b.price));
+			case "price-desc":
+				return list.sort((a, b) => Number(b.price) - Number(a.price));
+			case "rating-desc":
+				return list.sort(
+					(a, b) =>
+						(Number(b.rating) || 0) - (Number(a.rating) || 0) ||
+						(Number(b.reviews) || 0) - (Number(a.reviews) || 0),
+				);
+			case "name-asc":
+				return list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+			default:
+				return list; // featured = search relevance / newest first
+		}
+	}, [product, search, priceFilter, minRating, sortBy]);
+
+	const isSearching = search.trim().length > 0;
+	const isFiltering = priceFilter !== "all" || minRating > 0;
+	const hasCustomView = isFiltering || sortBy !== "featured";
+
+	const resetFilters = () => {
+		setPriceFilter("all");
+		setMinRating(0);
+		setSortBy("featured");
+		setOpenMenu(null);
+	};
 
 	const handleAddToCart = async (item) => {
 		setAddingId(item.id);
@@ -114,6 +278,8 @@ const Home = () => {
 
 								<input
 									type="text"
+									value={search}
+									onChange={(e) => setSearch(e.target.value)}
 									placeholder="Search for products..."
 									className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
 								/>
@@ -163,6 +329,8 @@ const Home = () => {
 
 							<input
 								type="text"
+								value={search}
+								onChange={(e) => setSearch(e.target.value)}
 								placeholder="Search products..."
 								className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
 							/>
@@ -203,12 +371,6 @@ const Home = () => {
 									<ArrowRight size={17} />
 								</Link>
 
-								<Link
-									to="/deals"
-									className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-								>
-									View deals
-								</Link>
 							</div>
 						</div>
 
@@ -344,43 +506,95 @@ const Home = () => {
 				</div>
 
 				{/* Filters */}
-				<div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
+				<div
+					ref={filtersRef}
+					className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:flex-row sm:items-center"
+				>
 					<div className="flex items-center gap-2 text-sm font-medium text-slate-600">
 						<SlidersHorizontal size={18} />
 						Filter products
 					</div>
 
-					<div className="flex flex-wrap gap-2">
-						<button
-							type="button"
-							className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50"
-						>
-							Price
-							<ChevronDown size={15} />
-						</button>
+					<div className="flex flex-wrap items-center gap-2">
+						<FilterDropdown
+							id="price"
+							label="Price"
+							activeLabel={PRICE_OPTIONS.find((o) => o.value === priceFilter).label}
+							isActive={priceFilter !== "all"}
+							openMenu={openMenu}
+							setOpenMenu={setOpenMenu}
+							options={PRICE_OPTIONS}
+							selected={priceFilter}
+							onSelect={setPriceFilter}
+						/>
 
-						<button
-							type="button"
-							className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50"
-						>
-							Rating
-							<ChevronDown size={15} />
-						</button>
+						<FilterDropdown
+							id="rating"
+							label="Rating"
+							activeLabel={RATING_OPTIONS.find((o) => o.value === minRating).label}
+							isActive={minRating > 0}
+							openMenu={openMenu}
+							setOpenMenu={setOpenMenu}
+							options={RATING_OPTIONS}
+							selected={minRating}
+							onSelect={setMinRating}
+						/>
 
-						<button
-							type="button"
-							className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50"
-						>
-							Sort by
-							<ChevronDown size={15} />
-						</button>
+						<FilterDropdown
+							id="sort"
+							label="Sort by"
+							activeLabel={SORT_OPTIONS.find((o) => o.value === sortBy).label}
+							isActive={sortBy !== "featured"}
+							openMenu={openMenu}
+							setOpenMenu={setOpenMenu}
+							options={SORT_OPTIONS}
+							selected={sortBy}
+							onSelect={setSortBy}
+						/>
+
+						{hasCustomView && (
+							<button
+								type="button"
+								onClick={resetFilters}
+								className="px-2 text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+							>
+								Reset
+							</button>
+						)}
 					</div>
 				</div>
 
+				{/* Result summary */}
+				{(isSearching || isFiltering) && (
+					<p className="mt-6 text-sm text-slate-500">
+						{visibleProducts.length}{" "}
+						{visibleProducts.length === 1 ? "result" : "results"}
+						{isSearching && (
+							<>
+								{" "}
+								for{" "}
+								<span className="font-semibold text-slate-800">
+									"{search.trim()}"
+								</span>
+							</>
+						)}
+						<button
+							type="button"
+							onClick={() => {
+								setSearch("");
+								resetFilters();
+							}}
+							className="ml-3 font-semibold text-indigo-600 hover:text-indigo-700"
+						>
+							Clear all
+						</button>
+					</p>
+				)}
+
 				{/* Product Grid */}
 				<div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-					{product.length > 0 ? (
-						product.map((item) => {
+					{visibleProducts.length > 0 ? (
+						visibleProducts.map((item) => {
 							const outOfStock = Number(item.quantity) === 0;
 							const adding = addingId === item.id;
 
@@ -489,7 +703,11 @@ const Home = () => {
 							</h3>
 
 							<p className="mt-2 text-sm text-slate-500">
-								There are currently no products available.
+								{isSearching
+									? `We couldn't find anything for "${search.trim()}". Try a different spelling.`
+									: isFiltering
+									? "No products match your filters. Try changing or clearing them."
+									: "There are currently no products available."}
 							</p>
 						</div>
 					)}

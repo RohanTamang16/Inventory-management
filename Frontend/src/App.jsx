@@ -6,6 +6,7 @@ import Home from "./pages/users/Home";
 import AccountPage from "./pages/users/AccountPage";
 import CartPage from "./pages/users/CartPage";
 import OrdersPage from "./pages/users/OrdersPage";
+import ProductsPage from "./pages/users/ProductPage";
 //admins
 import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -46,6 +47,7 @@ const App = () => {
 					<Route path="/cart" element={<CartPage />} />
 					<Route path="/orders" element={<OrdersPage />} />
 					<Route path="/accountpage" element={<AccountPage />} />
+					<Route path="/products" element={<ProductsPage />} />
 				</Route>
 			</Route>
 
