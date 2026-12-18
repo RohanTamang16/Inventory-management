@@ -14,6 +14,8 @@ import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrderPage from "./pages/admin/AdminOrderPage";
 import AdminCategories from "./pages/admin/AdminCategory";
 import AddCategory from "./components/admin/AddCategory";
+import AdminForecast from "./pages/admin/AdminForecast";
+
 //seller
 import SellerLoginPage from "./pages/seller/SellerLoginPage";
 import SellerDashboard from "./pages/seller/SellerDashboard";

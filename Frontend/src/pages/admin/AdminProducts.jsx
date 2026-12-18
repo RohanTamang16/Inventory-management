@@ -133,6 +133,7 @@ const AdminProducts = () => {
 						<Link to="/admin/categories" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
 							<Tag size={19} /> Categories
 						</Link>
+						
 						{/* <Link to="/admin/inventory" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
 							<Boxes size={19} /> Inventory
 						</Link>

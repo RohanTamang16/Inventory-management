@@ -40,7 +40,9 @@ app.use('/api/seller', sellerRoute);
 
 app.use('/api/cart', cartRoute);
 
-app.use('/api/orders', orderRoute);                  
+app.use('/api/orders', orderRoute);   
+
+app.use('/api/forecast', require('./routes/forecastRoute'));
 
 // ================================
 // Error Handling

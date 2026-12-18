@@ -169,6 +169,7 @@ const AdminCategories = () => {
 							<Package size={19} />
 							<span className="text-sm font-medium">Inventory</span>
 						</Link>
+						
 
 						<Link
 							to="/admin/reports"
