@@ -9,6 +9,7 @@ const categoryRoute = require('./routes/categoryRoute');
 const sellerRoute = require('./routes/sellerRoute');
 const cartRoute = require('./routes/cartRoute');
 const orderRoute = require('./routes/orderRoute');   
+const { purgeRejectedProducts } = require('./models/productService');
 
 
 const errorHandling = require('./middlewares/errorHandler');
@@ -60,6 +61,19 @@ const startServer = async () => {
         app.listen(port, () => {
             console.log(`Server started at http://localhost:${port}`);
         });
+
+        // remove expired rejected products now, then every minute
+        const runPurge = async () => {
+            try {
+                const removed = await purgeRejectedProducts();
+                if (removed > 0) console.log(`Removed ${removed} rejected product(s)`);
+            } catch (err) {
+                console.error('Purge rejected products failed:', err.message);
+            }
+        };
+
+        runPurge();
+        setInterval(runPurge, 60 * 1000);
     } catch (error) {
         console.error('Failed to start server:', error);
     }

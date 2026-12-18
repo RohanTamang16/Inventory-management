@@ -2,7 +2,6 @@ import {
 	LayoutDashboard,
 	Package,
 	ShoppingCart,
-	Bell,
 	Search,
 	Store,
 	Plus,
@@ -149,11 +148,8 @@ const SellerDashboard = () => {
 							<Plus size={18} />
 							Add Product
 						</Link>
-
 					</nav>
-
 				</div>
-
 			</aside>
 
 			{/* =========================================
@@ -186,17 +182,6 @@ const SellerDashboard = () => {
 					{/* Right */}
 
 					<div className="ml-auto flex items-center gap-4">
-						<Link
-							to="/seller/notifications"
-							className="relative size-10 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 transition"
-						>
-							<Bell size={19} />
-
-							{stats.rejected_products > 0 && (
-								<span className="absolute top-2 right-2 size-2 rounded-full bg-red-500 border-2 border-white" />
-							)}
-						</Link>
-
 						<div className="h-8 w-px bg-slate-200" />
 
 						<Link to="/seller/profile" className="flex items-center gap-3">

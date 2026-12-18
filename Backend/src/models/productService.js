@@ -309,6 +309,24 @@ const getApprovedProducts = async () => {
     return result.rows;
 };
 
+// Permanently deletes rejected products once their retention time is over.
+// Products that already have sales, stock logs or forecasts are kept,
+// because those tables reference the product and the delete would fail.
+const purgeRejectedProducts = async () => {
+    const result = await pool.query(
+        `DELETE FROM products p
+         WHERE p.status = 'rejected'
+           AND p.rejected_at IS NOT NULL
+           AND p.rejected_at + make_interval(secs => $1::double precision) <= NOW()
+           AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.product_id = p.id)
+           AND NOT EXISTS (SELECT 1 FROM inventory_logs l WHERE l.product_id = p.id)
+           AND NOT EXISTS (SELECT 1 FROM sales_forecasts f WHERE f.product_id = p.id)
+         RETURNING p.id`,
+        [REJECTED_RETENTION_SECONDS]
+    );
+    return result.rowCount;
+};
+
 module.exports = {
     createProduct,
     getAllProducts,
@@ -319,5 +337,6 @@ module.exports = {
     rejectProductService,
     getProductsBySeller,
     getApprovedProducts,
-    generateSku
+    generateSku,
+    purgeRejectedProducts   
 };
