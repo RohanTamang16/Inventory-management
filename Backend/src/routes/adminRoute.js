@@ -12,6 +12,7 @@ const {
 } = require('../controllers/adminController');
 
 const { getAdminStats } = require('../controllers/dashboardController');
+const { getNotifications } = require('../controllers/notificationController');
 
 const router = express.Router();
 
@@ -39,5 +40,11 @@ router.get(
     getAdminStats
 );
 
+router.get(
+    '/notifications',
+    authMiddleware,
+    requireRole('admin'),
+    getNotifications
+);
 
 module.exports = router;

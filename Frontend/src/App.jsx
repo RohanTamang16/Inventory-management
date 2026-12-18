@@ -14,6 +14,7 @@ import AdminProducts from "./pages/admin/AdminProducts";
 import AdminOrderPage from "./pages/admin/AdminOrderPage";
 import AdminCategories from "./pages/admin/AdminCategory";
 import AddCategory from "./components/admin/AddCategory";
+import AdminNotifications from "./pages/admin/AdminNotifications";
 //seller
 import SellerLoginPage from "./pages/seller/SellerLoginPage";
 import SellerDashboard from "./pages/seller/SellerDashboard";
@@ -62,6 +63,7 @@ const App = () => {
 				<Route path="/admin/orders" element={<AdminOrderPage />} />
 				<Route path="/admin/categories" element={<AdminCategories />} />
 				<Route path="/admin/addcategory" element={<AddCategory />} />
+				<Route path="/admin/notifications" element={<AdminNotifications />} />
 			</Route>
 
 			{/* ---------- Seller ---------- */}
