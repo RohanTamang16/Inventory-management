@@ -5,8 +5,6 @@ import {
 	ShoppingCart,
 	Users,
 	Tag,
-	BarChart3,
-	Settings,
 	LogOut,
 	Bell,
 	Search,
@@ -166,24 +164,7 @@ const AdminCategories = () => {
 							to="/admin/inventory"
 							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition"
 						>
-							<Package size={19} />
-							<span className="text-sm font-medium">Inventory</span>
-						</Link>
-
-						<Link
-							to="/admin/reports"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition"
-						>
-							<BarChart3 size={19} />
-							<span className="text-sm font-medium">Reports</span>
-						</Link>
-
-						<Link
-							to="/admin/settings"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition"
-						>
-							<Settings size={19} />
-							<span className="text-sm font-medium">Settings</span>
+							<span className="text-sm font-medium">Inventory/Reports</span>
 						</Link>
 					</nav>
 				</div>

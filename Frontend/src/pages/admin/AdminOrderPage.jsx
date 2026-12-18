@@ -4,8 +4,6 @@ import {
 	Package,
 	ShoppingCart,
 	Tag,
-	BarChart3,
-	Settings,
 	LogOut,
 	Bell,
 	Search,
@@ -197,24 +195,7 @@ const AdminOrderPage = () => {
 							to="/admin/inventory"
 							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
 						>
-							<Package size={19} />
-							Inventory
-						</Link>
-
-						<Link
-							to="/admin/reports"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<BarChart3 size={19} />
-							Reports
-						</Link>
-
-						<Link
-							to="/admin/settings"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Settings size={19} />
-							Settings
+							Inventory/Report
 						</Link>
 					</div>
 				</nav>
@@ -336,9 +317,7 @@ const AdminOrderPage = () => {
 									<p className="text-sm font-medium text-slate-500">
 										Delivered
 									</p>
-									<h2 className="mt-2 text-3xl font-bold">
-										{deliveredOrders}
-									</h2>
+									<h2 className="mt-2 text-3xl font-bold">{deliveredOrders}</h2>
 								</div>
 
 								<div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -426,7 +405,10 @@ const AdminOrderPage = () => {
 							</div>
 						) : visibleOrders.length === 0 ? (
 							<div className="py-16 text-center">
-								<ShoppingCart size={40} className="mx-auto mb-3 text-slate-300" />
+								<ShoppingCart
+									size={40}
+									className="mx-auto mb-3 text-slate-300"
+								/>
 								<p className="text-sm font-semibold text-slate-600">
 									{orders.length === 0
 										? "No orders yet"
@@ -593,7 +575,10 @@ const AdminOrderPage = () => {
 							{/* Items */}
 							<div className="divide-y divide-slate-100">
 								{(viewing.items || []).map((item) => (
-									<div key={item.id} className="flex items-center gap-4 px-6 py-4">
+									<div
+										key={item.id}
+										className="flex items-center gap-4 px-6 py-4"
+									>
 										<div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
 											{item.image ? (
 												<img
@@ -620,7 +605,9 @@ const AdminOrderPage = () => {
 
 										<p className="text-sm font-bold text-slate-800">
 											Rs.{" "}
-											{(Number(item.price) * Number(item.quantity)).toLocaleString()}
+											{(
+												Number(item.price) * Number(item.quantity)
+											).toLocaleString()}
 										</p>
 									</div>
 								))}
@@ -628,7 +615,9 @@ const AdminOrderPage = () => {
 						</div>
 
 						<div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
-							<span className="text-sm font-semibold text-slate-700">Total</span>
+							<span className="text-sm font-semibold text-slate-700">
+								Total
+							</span>
 							<span className="text-lg font-bold text-slate-900">
 								Rs. {Number(viewing.total_amount).toLocaleString()}
 							</span>

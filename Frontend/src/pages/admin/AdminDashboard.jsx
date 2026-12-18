@@ -5,7 +5,6 @@ import {
 	Users,
 	Tag,
 	BarChart3,
-	Settings,
 	LogOut,
 	Bell,
 	Search,
@@ -125,24 +124,9 @@ const AdminDashboard = () => {
 							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
 						>
 							<Boxes size={19} />
-							Inventory
+							Inventory/Report
 						</Link>
 
-						<Link
-							to="/admin/reports"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<BarChart3 size={19} />
-							Reports
-						</Link>
-
-						<Link
-							to="/admin/settings"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Settings size={19} />
-							Settings
-						</Link>
 					</div>
 				</nav>
 

@@ -4,7 +4,6 @@ import {
 	Package,
 	ShoppingCart,
 	Tag,
-	Settings,
 	LogOut,
 	Bell,
 	Search,
@@ -141,11 +140,11 @@ const AdminProducts = () => {
 						</Link> */}
 					</div>
 					<p className="mb-3 mt-8 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-						Settings
+						Inventory/Report
 					</p>
 					<div className="space-y-1">
-						<Link to="/admin/settings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
-							<Settings size={19} /> Settings
+						<Link to="/admin/inventory" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600">
+							 Inventory/Report
 						</Link>
 						<Link to="/admin/login" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50">
 							<LogOut size={19} /> Logout
