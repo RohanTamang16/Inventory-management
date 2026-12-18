@@ -2,10 +2,6 @@ import {
 	LayoutDashboard,
 	Package,
 	ShoppingCart,
-	ClipboardList,
-	BarChart3,
-	Settings,
-	LogOut,
 	Bell,
 	Search,
 	Store,
@@ -13,7 +9,6 @@ import {
 	Clock3,
 	CheckCircle2,
 	XCircle,
-	Boxes,
 	TrendingUp,
 	ArrowUpRight,
 	Eye,
@@ -155,67 +150,10 @@ const SellerDashboard = () => {
 							Add Product
 						</Link>
 
-						<Link
-							to="/seller/orders"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
-						>
-							<ShoppingCart size={18} />
-							Orders
-						</Link>
-
-						<Link
-							to="/seller/submissions"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
-						>
-							<ClipboardList size={18} />
-							Submissions
-						</Link>
 					</nav>
 
-					{/* Management */}
-
-					<p className="px-3 mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-slate-400">
-						Management
-					</p>
-
-					<nav className="space-y-1">
-						<Link
-							to="/seller/inventory"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
-						>
-							<Boxes size={18} />
-							Inventory
-						</Link>
-
-						<Link
-							to="/seller/reports"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
-						>
-							<BarChart3 size={18} />
-							Reports
-						</Link>
-
-						<Link
-							to="/seller/settings"
-							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
-						>
-							<Settings size={18} />
-							Settings
-						</Link>
-					</nav>
 				</div>
 
-				{/* Logout */}
-
-				<div className="p-4 border-t border-slate-200">
-					<Link
-						to="/seller/login"
-						className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-red-50 hover:text-red-600 text-sm font-medium transition"
-					>
-						<LogOut size={18} />
-						Logout
-					</Link>
-				</div>
 			</aside>
 
 			{/* =========================================

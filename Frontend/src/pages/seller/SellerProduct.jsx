@@ -1,11 +1,6 @@
 import {
 	LayoutDashboard,
 	Package,
-	ShoppingCart,
-	Tag,
-	BarChart3,
-	Settings,
-	LogOut,
 	Bell,
 	Search,
 	Plus,
@@ -129,57 +124,11 @@ const SellerProduct = () => {
 						</Link>
 
 						<Link
-							to="/seller/orders"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
+							to="/seller/add-product"
+							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 text-sm font-medium transition"
 						>
-							<ShoppingCart size={19} />
-							Orders
-						</Link>
-
-						<Link
-							to="/seller/categories"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Tag size={19} />
-							Categories
-						</Link>
-
-						<Link
-							to="/seller/inventory"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Boxes size={19} />
-							Inventory
-						</Link>
-
-						<Link
-							to="/seller/reports"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<BarChart3 size={19} />
-							Reports
-						</Link>
-					</div>
-
-					<p className="mb-3 mt-8 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-						Settings
-					</p>
-
-					<div className="space-y-1">
-						<Link
-							to="/seller/settings"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600"
-						>
-							<Settings size={19} />
-							Settings
-						</Link>
-
-						<Link
-							to="/seller/login"
-							className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50"
-						>
-							<LogOut size={19} />
-							Logout
+							<Plus size={18} />
+							Add Product
 						</Link>
 					</div>
 				</nav>
