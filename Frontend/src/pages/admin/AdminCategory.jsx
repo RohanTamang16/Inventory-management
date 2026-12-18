@@ -162,13 +162,15 @@ const AdminCategories = () => {
 					</p>
 
 					<nav className="space-y-1">
-						<Link
-							to="/admin/inventory"
+						<a
+							href="https://www.google.com"
+							target="_blank"
+							rel="noopener noreferrer"
 							className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition"
 						>
 							<Package size={19} />
 							<span className="text-sm font-medium">Inventory</span>
-						</Link>
+						</a>
 
 						<Link
 							to="/admin/reports"
